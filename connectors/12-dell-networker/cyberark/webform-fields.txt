@@ -1,0 +1,19 @@
+# ==============================================================================
+# CyberArk PSM WebFormFields - Dell NetWorker 19.x Management Web UI (NWUI)
+# ==============================================================================
+# LogonURL (Single-Target): https://{Address}:9090/nwui
+# LogonURL (Multi-Target):  https://{PSMRemoteMachine}:9090/nwui
+# NWUI is served by the NetWorker AUTHC Tomcat on TCP 9090 (https://<server>:9090/nwui).
+# Legacy NMC (Java Web Start / gstd console) is NOT a web form - see README for options.
+# AD/LDAP users authenticate through AUTHC as DOMAIN\username (store that in the Vault userName).
+# XPath brackets are caret-escaped (^[ ^]) per CyberArk WebAppDispatcher rules.
+# ==============================================================================
+
+//input^[@id="username" or @name="username" or @formcontrolname="username" or @type="text"^] > {Username} (searchby=xpath)
+//input^[@id="password" or @name="password" or @type="password"^] > {Password} (searchby=xpath)
+//button^[@type="submit" or contains(translate(normalize-space(.),"login","LOGIN"),"LOG IN") or contains(translate(normalize-space(.),"login","LOGIN"),"LOGIN")^] > (Button) (searchby=xpath)
+//*^[contains(@class,"alert-danger") or contains(@class,"error") or contains(@class,"alert-text")^] > (Failure) (searchby=xpath)(message=NetWorker NWUI authentication failed - verify Vault credentials, AUTHC user/AD mapping, or NWUI service on TCP 9090)
+//*^[contains(@class,"header") or contains(@class,"main-container") or contains(@class,"nav") or self::clr-main-container^] > (Validation) (searchby=xpath)
+
+# Optional - some NWUI builds ask for the NetWorker server after login; select it:
+# //select^[contains(@name,"server") or contains(@id,"server")^] > networker-01.corp.local (searchby=xpath)

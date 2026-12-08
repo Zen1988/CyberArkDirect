@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ConnectionComponent Id="PSM-DellECSWeb-MultiTarget" FullScreen="Yes" Height="1080" Width="1920" EnableWindowScrollbar="No" EnableToolbars="No" DisplayName="Dell ECS Management Portal (Select Node / VDC)" Type="CyberArk.PasswordVault.TransparentConnection.PSM.PSMConnectionComponent, CyberArk.PasswordVault.TransparentConnection.PSM">
+  <ComponentParameters />
+  <UserParameters>
+    <Parameter Name="PSMRemoteMachine" DisplayName="Target ECS Node / VDC" Type="CyberArk.TransparentConnection.RemoteMachineUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="" Visible="Yes" Required="Yes" EnforceInDualControlRequest="No" />
+    <Parameter Name="AllowMappingLocalDrives" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="No" Visible="No" Required="No" EnforceInDualControlRequest="No" />
+    <Parameter Name="AllowSelectHTML5" DisplayName="Connect using HTML5 Gateway" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="Yes" Visible="Yes" Required="No" EnforceInDualControlRequest="No" />
+  </UserParameters>
+  <TargetSettings Protocol="HTTP" ClientApp="Chrome" ClientDispatcher="&quot;{PSMComponentsFolder}\CyberArk.PSM.WebAppDispatcher.exe&quot; &quot;{PSMComponentsFolder}&quot;" ClientInvokeType="WebForm" ConnectionComponentInitTimeout="20000">
+    <ClientSpecific>
+      <Parameter Name="ActionTimeout" Value="20" />
+      <Parameter Name="PageLoadTimeout" Value="45" />
+      <Parameter Name="WaitForElementActionableTimeout" Value="20" />
+      <Parameter Name="BrowserDriverCommandTimeout" Value="60" />
+      <Parameter Name="MinimizeBrowserWhenLoading" Value="Yes" />
+      <Parameter Name="EnableTrace" Value="No" />
+    </ClientSpecific>
+    <LockAppWindow Enable="Yes" MainWindowClass="Chrome_WidgetWin_1" Timeout="20000" SearchWindowWaitTimeout="30" />
+    <WebFormSettings LogonURL="https://{PSMRemoteMachine}/" FormName="" SubmitButton="" WebFormFields="//input^[@id=&quot;username&quot; or @name=&quot;username&quot; or @type=&quot;text&quot;^] > {Username} (searchby=xpath)&#xA;//input^[@id=&quot;password&quot; or @name=&quot;password&quot; or @type=&quot;password&quot;^] > {Password} (searchby=xpath)&#xA;//*^[@type=&quot;submit&quot; or @id=&quot;loginButton&quot; or normalize-space(.)=&quot;Sign In&quot; or normalize-space(.)=&quot;Login&quot;^] > (Button) (searchby=xpath)&#xA;//*^[contains(@class,&quot;error&quot;) or contains(@class,&quot;alert-danger&quot;) or contains(@class,&quot;login-error&quot;)^] > (Failure) (searchby=xpath)(message=Dell ECS Portal authentication failed - verify Vault credentials, management user role, or account lockout)&#xA;//*^[contains(@class,&quot;navbar&quot;) or contains(@class,&quot;sidebar&quot;) or contains(@class,&quot;left-nav&quot;) or contains(@class,&quot;app-header&quot;)^] > (Validation) (searchby=xpath)" EnforceCertificateValidation="No" />
+    <Capabilities>
+      <Capability Id="KeystrokesAudit" />
+      <Capability Id="KeystrokesTextRecorder" />
+    </Capabilities>
+  </TargetSettings>
+</ConnectionComponent>

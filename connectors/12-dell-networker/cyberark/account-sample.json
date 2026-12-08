@@ -1,0 +1,19 @@
+{
+  "name": "Dell-NetWorker-BackupAdmin-Sample",
+  "address": "nw-server-01.corp.local",
+  "userName": "svc-nw-admin",
+  "platformId": "Dell-NetWorker-NWUI",
+  "safeName": "INFRA-BACKUP-PROD",
+  "secretType": "password",
+  "secret": "REPLACE_WITH_INITIAL_PASSWORD_THEN_ROTATE_VIA_CPM",
+  "platformAccountProperties": {
+    "Port": "9090"
+  },
+  "secretManagement": {
+    "automaticManagementEnabled": true
+  },
+  "remoteMachinesAccess": {
+    "remoteMachines": "nw-server-01.corp.local;nw-server-02.corp.local;nw-dr-01.corp.local",
+    "accessRestrictedToRemoteMachines": true
+  }
+}

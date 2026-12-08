@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ConnectionComponent Id="PSM-eGEnterpriseWeb-MultiTarget" FullScreen="Yes" Height="1080" Width="1920" EnableWindowScrollbar="No" EnableToolbars="No" DisplayName="eG Enterprise Manager Console (Select Manager)" Type="CyberArk.PasswordVault.TransparentConnection.PSM.PSMConnectionComponent, CyberArk.PasswordVault.TransparentConnection.PSM">
+  <ComponentParameters />
+  <UserParameters>
+    <Parameter Name="PSMRemoteMachine" DisplayName="Target eG Manager (Primary / Secondary)" Type="CyberArk.TransparentConnection.RemoteMachineUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="" Visible="Yes" Required="Yes" EnforceInDualControlRequest="No" />
+    <Parameter Name="AllowMappingLocalDrives" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="No" Visible="No" Required="No" EnforceInDualControlRequest="No" />
+    <Parameter Name="AllowSelectHTML5" DisplayName="Connect using HTML5 Gateway" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="Yes" Visible="Yes" Required="No" EnforceInDualControlRequest="No" />
+  </UserParameters>
+  <TargetSettings Protocol="HTTP" ClientApp="Chrome" ClientDispatcher="&quot;{PSMComponentsFolder}\CyberArk.PSM.WebAppDispatcher.exe&quot; &quot;{PSMComponentsFolder}&quot;" ClientInvokeType="WebForm" ConnectionComponentInitTimeout="20000">
+    <ClientSpecific>
+      <Parameter Name="ActionTimeout" Value="20" />
+      <Parameter Name="PageLoadTimeout" Value="45" />
+      <Parameter Name="WaitForElementActionableTimeout" Value="20" />
+      <Parameter Name="BrowserDriverCommandTimeout" Value="60" />
+      <Parameter Name="MinimizeBrowserWhenLoading" Value="Yes" />
+      <Parameter Name="EnableTrace" Value="No" />
+    </ClientSpecific>
+    <LockAppWindow Enable="Yes" MainWindowClass="Chrome_WidgetWin_1" Timeout="20000" SearchWindowWaitTimeout="30" />
+    <WebFormSettings LogonURL="https://{PSMRemoteMachine}:7077/final/servlet/com.egurkha.EgLoginServlet" FormName="" SubmitButton="" WebFormFields="//input^[(@type=&quot;text&quot; or not(@type)) and (contains(@name,&quot;user&quot;) or contains(@id,&quot;user&quot;) or contains(@name,&quot;uname&quot;) or contains(@name,&quot;login&quot;))^] > {Username} (searchby=xpath)&#xA;//input^[@type=&quot;password&quot;^] > {Password} (searchby=xpath)&#xA;//*^[@type=&quot;submit&quot; or @type=&quot;image&quot; or @id=&quot;loginButton&quot; or contains(@class,&quot;login-btn&quot;) or normalize-space(.)=&quot;Login&quot; or normalize-space(.)=&quot;LOGIN&quot; or normalize-space(.)=&quot;Sign In&quot;^] > (Button) (searchby=xpath)&#xA;//*^[contains(@class,&quot;error&quot;) or contains(@class,&quot;errormsg&quot;) or contains(@id,&quot;error&quot;) or contains(@class,&quot;alert&quot;)^] > (Failure) (searchby=xpath)(message=eG Manager authentication failed - verify Vault credentials, user domain, or that the user is not locked/expired)&#xA;//*^[contains(@class,&quot;header&quot;) or contains(@class,&quot;menu&quot;) or contains(@id,&quot;menu&quot;) or contains(@class,&quot;navbar&quot;)^] > (Validation) (searchby=xpath)" EnforceCertificateValidation="No" />
+    <Capabilities>
+      <Capability Id="KeystrokesAudit" />
+      <Capability Id="KeystrokesTextRecorder" />
+    </Capabilities>
+  </TargetSettings>
+</ConnectionComponent>

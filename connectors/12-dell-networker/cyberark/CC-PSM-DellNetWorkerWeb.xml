@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ConnectionComponent Id="PSM-DellNetWorkerWeb" FullScreen="Yes" Height="1080" Width="1920" EnableWindowScrollbar="No" EnableToolbars="No" DisplayName="Dell NetWorker Management Web UI (NWUI)" Type="CyberArk.PasswordVault.TransparentConnection.PSM.PSMConnectionComponent, CyberArk.PasswordVault.TransparentConnection.PSM">
+  <ComponentParameters />
+  <UserParameters>
+    <Parameter Name="AllowMappingLocalDrives" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="No" Visible="No" Required="No" EnforceInDualControlRequest="No" />
+    <Parameter Name="AllowSelectHTML5" DisplayName="Connect using HTML5 Gateway" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="Yes" Visible="Yes" Required="No" EnforceInDualControlRequest="No" />
+  </UserParameters>
+  <TargetSettings Protocol="HTTP" ClientApp="Chrome" ClientDispatcher="&quot;{PSMComponentsFolder}\CyberArk.PSM.WebAppDispatcher.exe&quot; &quot;{PSMComponentsFolder}&quot;" ClientInvokeType="WebForm" ConnectionComponentInitTimeout="20000">
+    <ClientSpecific>
+      <Parameter Name="ActionTimeout" Value="25" />
+      <Parameter Name="PageLoadTimeout" Value="60" />
+      <Parameter Name="WaitForElementActionableTimeout" Value="25" />
+      <Parameter Name="BrowserDriverCommandTimeout" Value="60" />
+      <Parameter Name="MinimizeBrowserWhenLoading" Value="Yes" />
+      <Parameter Name="EnableTrace" Value="No" />
+    </ClientSpecific>
+    <LockAppWindow Enable="Yes" MainWindowClass="Chrome_WidgetWin_1" Timeout="20000" SearchWindowWaitTimeout="30" />
+    <WebFormSettings LogonURL="https://{Address}:9090/nwui" FormName="" SubmitButton="" WebFormFields="//input^[@id=&quot;username&quot; or @name=&quot;username&quot; or @formcontrolname=&quot;username&quot; or @type=&quot;text&quot;^] > {Username} (searchby=xpath)&#xA;//input^[@id=&quot;password&quot; or @name=&quot;password&quot; or @type=&quot;password&quot;^] > {Password} (searchby=xpath)&#xA;//button^[@type=&quot;submit&quot; or contains(translate(normalize-space(.),&quot;login&quot;,&quot;LOGIN&quot;),&quot;LOG IN&quot;) or contains(translate(normalize-space(.),&quot;login&quot;,&quot;LOGIN&quot;),&quot;LOGIN&quot;)^] > (Button) (searchby=xpath)&#xA;//*^[contains(@class,&quot;alert-danger&quot;) or contains(@class,&quot;error&quot;) or contains(@class,&quot;alert-text&quot;)^] > (Failure) (searchby=xpath)(message=NetWorker NWUI authentication failed - verify Vault credentials, AUTHC user/AD mapping, or NWUI service on TCP 9090)&#xA;//*^[contains(@class,&quot;header&quot;) or contains(@class,&quot;main-container&quot;) or contains(@class,&quot;nav&quot;) or self::clr-main-container^] > (Validation) (searchby=xpath)" EnforceCertificateValidation="No" />
+    <Capabilities>
+      <Capability Id="KeystrokesAudit" />
+      <Capability Id="KeystrokesTextRecorder" />
+    </Capabilities>
+  </TargetSettings>
+</ConnectionComponent>

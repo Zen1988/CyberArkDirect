@@ -1093,6 +1093,434 @@ curl -sSk -H "X-F5-Auth-Token: \${TOKEN}" "\${BIGIQ}/mgmt/shared/authz/roles" | 
 curl -sSk -H "X-F5-Auth-Token: \${TOKEN}" "\${BIGIQ}/mgmt/shared/resolver/device-groups/cm-bigip-allBigIpDevices/devices" | jq '.items | length'`;
     },
   },
+  networker: {
+    id: "networker",
+    folder: "12-dell-networker",
+    name: "Dell NetWorker",
+    shortTag: "NWUI 19.x",
+    subtitle: "NetWorker Management Web UI (:9090/nwui) via AUTHC",
+    ccIdBase: "PSM-DellNetWorkerWeb",
+    displayName: "Dell NetWorker Management Web UI (NWUI)",
+    platformId: "Dell-NetWorker-NWUI",
+    safeName: "INFRA-BACKUP-PROD",
+    primaryAddress: "nw-server-01.corp.local",
+    remoteHosts: ["nw-server-01.corp.local", "nw-server-02.corp.local", "nw-dr-01.corp.local"],
+    accountName: "Dell-NetWorker-BackupAdmin-Sample",
+    username: "svc-nw-admin",
+    logonDomain: "",
+    defaultPort: "9090",
+    actionTimeout: 25,
+    pageLoadTimeout: 60,
+    remoteMachineLabel: "Target NetWorker / NWUI Server",
+    options: [
+      {
+        key: "nwPort",
+        label: "NWUI HTTPS Port",
+        type: "select",
+        default: "9090",
+        choices: [
+          { value: "9090", label: "9090 — Default NWUI / AUTHC Tomcat port" },
+          { value: "443", label: "443 — Reverse-proxied NWUI" },
+        ],
+      },
+    ],
+    buildLogonUrl(state) {
+      const host = state.mode === "multi" ? "{PSMRemoteMachine}" : "{Address}";
+      const port = state.productOpts.nwPort === "443" ? "" : ":9090";
+      return `https://${host}${port}/nwui`;
+    },
+    buildWebFormFields() {
+      return [
+        `//input^[@id="username" or @name="username" or @formcontrolname="username" or @type="text"^] > {Username} (searchby=xpath)`,
+        `//input^[@id="password" or @name="password" or @type="password"^] > {Password} (searchby=xpath)`,
+        `//button^[@type="submit" or contains(translate(normalize-space(.),"login","LOGIN"),"LOG IN") or contains(translate(normalize-space(.),"login","LOGIN"),"LOGIN")^] > (Button) (searchby=xpath)`,
+        `//*^[contains(@class,"alert-danger") or contains(@class,"error") or contains(@class,"alert-text")^] > (Failure) (searchby=xpath)(message=NetWorker NWUI authentication failed - verify Vault credentials, AUTHC user/AD mapping, or NWUI service on TCP 9090)`,
+        `//*^[contains(@class,"header") or contains(@class,"main-container") or contains(@class,"nav") or self::clr-main-container^] > (Validation) (searchby=xpath)`,
+      ];
+    },
+    alert: {
+      title: "Targets Modern NWUI (:9090/nwui) — Not Legacy Java NMC",
+      text: "PSM WebAppDispatcher drives the browser-based NetWorker Web UI (NWUI). Legacy NMC (:9000 Java thick client) requires a Windows/AutoIt PSM connector or RDP to a jump host.",
+    },
+    checklist(state) {
+      return [
+        {
+          title: "Verify NWUI Service & Firewall (TCP 9090)",
+          body: `Allow TCP ${state.productOpts.nwPort || "9090"} from all PSM servers to ${state.primaryAddress} and confirm the 'nwui' service is running.`,
+        },
+        {
+          title: "Create AUTHC User or Map AD Group",
+          body: `Add "${state.username}" via authc_mgmt (or AD/LDAP external authority) and assign it to NetWorker User Groups (Application Administrators / Operators).`,
+        },
+        {
+          title: "Format AD Usernames Correctly",
+          body: "For AD accounts store DOMAIN\\username (or UPN per AUTHC config) in the CyberArk Vault userName.",
+        },
+        {
+          title: "Align Password Policy & ForbiddenCharacters",
+          body: "Match AUTHC password complexity in the CyberArk Platform and add '>' to ForbiddenCharacters.",
+        },
+      ];
+    },
+    targetScriptName: "networker-api-prep.sh",
+    buildTargetScript(state) {
+      const port = state.productOpts.nwPort || "9090";
+      return `#!/usr/bin/env bash
+# Target verification via Dell NetWorker REST API v3
+NW="https://${state.primaryAddress}:${port}"
+read -r -p "NetWorker AUTHC user: " U && read -r -s -p "Password: " P && echo ""
+curl -sSk -o /dev/null -w "NWUI HTTP: %{http_code}\\n" "\${NW}/nwui"
+curl -sSk -u "\${U}:\${P}" "\${NW}/nwrestapi/v3/global/server" | jq '.servers[]? | {name,version,platform}'
+curl -sSk -u "\${U}:\${P}" "\${NW}/nwrestapi/v3/global/usergroups" | jq '.userGroups[].name'
+unset P`;
+    },
+  },
+
+  commvault: {
+    id: "commvault",
+    folder: "13-commvault-commandcenter",
+    name: "Commvault",
+    shortTag: "11.2x–11.4x",
+    subtitle: "Command Center (/commandcenter/) with two-step Continue login",
+    ccIdBase: "PSM-CommvaultCommandCenterWeb",
+    displayName: "Commvault Command Center (HTTPS)",
+    platformId: "Commvault-CommandCenter-Web",
+    safeName: "INFRA-BACKUP-PROD",
+    primaryAddress: "cv-commserve-01.corp.local",
+    remoteHosts: ["cv-commserve-01.corp.local", "cv-webserver-02.corp.local", "cv-dr-01.corp.local"],
+    accountName: "Commvault-CommandCenter-Admin-Sample",
+    username: "svc-cv-admin",
+    logonDomain: "",
+    defaultPort: "443",
+    actionTimeout: 25,
+    pageLoadTimeout: 60,
+    remoteMachineLabel: "Target Commvault Web Server / CommServe",
+    options: [],
+    buildLogonUrl(state) {
+      const host = state.mode === "multi" ? "{PSMRemoteMachine}" : "{Address}";
+      return `https://${host}/commandcenter/`;
+    },
+    buildWebFormFields() {
+      return [
+        `//input^[@id="username" or @name="username" or @type="email"^] > {Username} (searchby=xpath)`,
+        `if ((//button^[@id="continuebtn" or normalize-space(.)="Continue" or normalize-space(.)="Next"^] > (Condition) (searchby=xpath) (Exists eq True)))`,
+        `//button^[@id="continuebtn" or normalize-space(.)="Continue" or normalize-space(.)="Next"^] > (Button) (searchby=xpath)`,
+        `end-if`,
+        `//input^[@id="password" or @name="password" or @type="password"^] > {Password} (searchby=xpath)`,
+        `//button^[@id="loginbtn" or @type="submit" or normalize-space(.)="Login" or normalize-space(.)="Log in" or normalize-space(.)="Sign in"^] > (Button) (searchby=xpath)`,
+        `//*^[contains(@class,"error") or contains(@class,"alert-danger") or @role="alert"^] > (Failure) (searchby=xpath)(message=Commvault Command Center authentication failed - verify Vault credentials, DOMAIN\\username format, or that 2FA/SAML is not enforced for this account)`,
+        `//*^[contains(@class,"navbar") or contains(@class,"nav-container") or contains(@class,"header") or @id="main-nav"^] > (Validation) (searchby=xpath)`,
+      ];
+    },
+    alert: {
+      title: "Exclude Vaulted Accounts from Commvault 2FA & SAML Redirect",
+      text: "Enforce MFA at CyberArk PVWA instead. Exclude the vaulted user group from Commvault PIN/TOTP 2FA and SAML auto-redirect so PSM completes the two-step login cleanly.",
+    },
+    checklist(state) {
+      return [
+        {
+          title: "Exclude Vaulted Account from Commvault 2FA & SAML",
+          body: `Under Manage > Security on ${state.primaryAddress}, keep "${state.username}" outside SAML email-suffix redirects and 2FA PIN enforcement.`,
+        },
+        {
+          title: "Assign Least-Privilege CommCell Role",
+          body: `Create "${state.username}" (or AD-backed user) under Manage > Security > Users with Master / Tenant Admin / Backup Operator role.`,
+        },
+        {
+          title: "Allow TCP 443 from PSM to Command Center Web Server",
+          body: `Permit HTTPS from all PSM servers to ${state.primaryAddress} and any load-balanced Command Center web servers.`,
+        },
+        {
+          title: "Password Policy & Optional Marketplace CPM Plugin",
+          body: "Add '>' to ForbiddenCharacters; optionally pair with Commvault's official CyberArk Marketplace REST API CPM platform for password rotation.",
+        },
+      ];
+    },
+    targetScriptName: "commvault-api-prep.sh",
+    buildTargetScript(state) {
+      return `#!/usr/bin/env bash
+# Target verification via Commvault Command Center REST API
+CV="https://${state.primaryAddress}/commandcenter/api"
+read -r -p "Commvault user: " U && read -r -s -p "Password: " P && echo ""
+B64=$(printf '%s' "\${P}" | base64 | tr -d '\\n'); unset P
+TOKEN=$(jq -n --arg u "\${U}" --arg p "\${B64}" '{username:$u,password:$p}' \\
+  | curl -sSk -X POST -H "Content-Type: application/json" -H "Accept: application/json" -d @- "\${CV}/Login" | jq -r '.token')
+curl -sSk -H "Authtoken: \${TOKEN}" -H "Accept: application/json" "\${CV}/CommServ" | jq .
+curl -sSk -H "Authtoken: \${TOKEN}" -H "Accept: application/json" "\${CV}/IdentityServer" | jq .
+curl -sSk -X POST -H "Authtoken: \${TOKEN}" "\${CV}/Logout" >/dev/null`;
+    },
+  },
+
+  dellecs: {
+    id: "dellecs",
+    folder: "14-dell-ecs",
+    name: "Dell ECS",
+    shortTag: "ECS 3.6–3.8",
+    subtitle: "ECS / ObjectScale Management Portal (HTTPS :443, REST API :4443)",
+    ccIdBase: "PSM-DellECSWeb",
+    displayName: "Dell ECS / ObjectScale Management Portal (HTTPS)",
+    platformId: "Dell-ECS-Web",
+    safeName: "INFRA-STORAGE-PROD",
+    primaryAddress: "ecs-mgmt-vip.corp.local",
+    remoteHosts: ["ecs-mgmt-vip.corp.local", "ecs-vdc1-n1.corp.local", "ecs-vdc2-n1.corp.local"],
+    accountName: "Dell-ECS-SysAdmin-Sample",
+    username: "svc-ecs-admin",
+    logonDomain: "",
+    defaultPort: "443",
+    actionTimeout: 20,
+    pageLoadTimeout: 45,
+    remoteMachineLabel: "Target ECS Node / VDC",
+    options: [],
+    buildLogonUrl(state) {
+      const host = state.mode === "multi" ? "{PSMRemoteMachine}" : "{Address}";
+      return `https://${host}/`;
+    },
+    buildWebFormFields() {
+      return [
+        `//input^[@id="username" or @name="username" or @type="text"^] > {Username} (searchby=xpath)`,
+        `//input^[@id="password" or @name="password" or @type="password"^] > {Password} (searchby=xpath)`,
+        `//*^[@type="submit" or @id="loginButton" or normalize-space(.)="Sign In" or normalize-space(.)="Login"^] > (Button) (searchby=xpath)`,
+        `//*^[contains(@class,"error") or contains(@class,"alert-danger") or contains(@class,"login-error")^] > (Failure) (searchby=xpath)(message=Dell ECS Portal authentication failed - verify Vault credentials, management user role, or account lockout)`,
+        `//*^[contains(@class,"navbar") or contains(@class,"sidebar") or contains(@class,"left-nav") or contains(@class,"app-header")^] > (Validation) (searchby=xpath)`,
+      ];
+    },
+    alert: {
+      title: "Use an ECS Management User (Not an Object User)",
+      text: "Only ECS Management Users (System Admin / System Monitor / Namespace Admin) can sign in to the Portal (:443) and Management API (:4443). S3/Object users cannot log in.",
+    },
+    checklist(state) {
+      return [
+        {
+          title: "Open TCP 443 (Portal) from PSM Servers",
+          body: `Allow HTTPS :443 from PSM to ${state.primaryAddress} (and :4443 from CPM/prep host if using Management REST API).`,
+        },
+        {
+          title: "Create Dedicated ECS Management User",
+          body: `Under Manage > Users > Management Users, create "${state.username}" with System Admin / System Monitor / Namespace Admin role.`,
+        },
+        {
+          title: "Watch Lockout Thresholds",
+          body: "ECS locks management users after repeated failed logins (isLocked=true). Keep CPM MaxRetries below ECS lockout limits.",
+        },
+        {
+          title: "Exclude '>' in Platform ForbiddenCharacters",
+          body: "Add '>' to CyberArk ForbiddenCharacters so CPM rotation never conflicts with WebFormFields syntax.",
+        },
+      ];
+    },
+    targetScriptName: "ecs-api-prep.sh",
+    buildTargetScript(state) {
+      return `#!/usr/bin/env bash
+# Target verification via Dell ECS Management REST API (TCP 4443)
+ECS="https://${state.primaryAddress}:4443"
+read -r -p "ECS management user: " U && read -r -s -p "Password: " P && echo ""
+TOKEN=$(curl -sSki -u "\${U}:\${P}" "\${ECS}/login" | awk 'BEGIN{IGNORECASE=1} /^X-SDS-AUTH-TOKEN:/ {gsub(/\\r/,"",$2); print $2; exit}'); unset P
+curl -sSk -H "X-SDS-AUTH-TOKEN: \${TOKEN}" -H "Accept: application/json" "\${ECS}/vdc/nodes" | jq '.node[] | {nodename,ip,version}'
+curl -sSk -H "X-SDS-AUTH-TOKEN: \${TOKEN}" -H "Accept: application/json" "\${ECS}/vdc/users" | jq '.mgmt_user_info[] | {userId,isSystemAdmin,isLocked}'
+curl -sSk -H "X-SDS-AUTH-TOKEN: \${TOKEN}" "\${ECS}/logout" >/dev/null`;
+    },
+  },
+
+  fortigate: {
+    id: "fortigate",
+    folder: "15-fortinet-fortigate",
+    name: "Fortinet FortiGate",
+    shortTag: "FortiOS 7.x",
+    subtitle: "FortiGate Web GUI (/login — username / secretkey / login_button)",
+    ccIdBase: "PSM-FortiGateWeb",
+    displayName: "Fortinet FortiGate Web GUI (HTTPS)",
+    platformId: "Fortinet-FortiGate-Web",
+    safeName: "INFRA-SECURITY-PROD",
+    primaryAddress: "fgt-dc1-pri.corp.local",
+    remoteHosts: ["fgt-dc1-pri.corp.local", "fgt-dc2-pri.corp.local", "fgt-dmz-01.corp.local"],
+    accountName: "FortiGate-SecAdmin-Sample",
+    username: "svc-fgt-admin",
+    logonDomain: "",
+    defaultPort: "443",
+    actionTimeout: 20,
+    pageLoadTimeout: 45,
+    remoteMachineLabel: "Target FortiGate Firewall",
+    options: [
+      {
+        key: "adminPort",
+        label: "FortiGate Admin HTTPS Port (admin-sport)",
+        type: "select",
+        default: "443",
+        choices: [
+          { value: "443", label: "443 — Default HTTPS admin-sport" },
+          { value: "8443", label: "8443 — Custom admin-sport (common with SSL-VPN on 443)" },
+          { value: "4443", label: "4443 — Custom admin-sport" },
+        ],
+      },
+      {
+        key: "postBanner",
+        label: "Post-Login Disclaimer Banner",
+        type: "select",
+        default: "disabled",
+        choices: [
+          { value: "disabled", label: "Disabled (go straight to Dashboard)" },
+          { value: "accept", label: "Enabled — Auto-click Accept button after login" },
+        ],
+      },
+    ],
+    buildLogonUrl(state) {
+      const host = state.mode === "multi" ? "{PSMRemoteMachine}" : "{Address}";
+      const p = state.productOpts.adminPort;
+      const port = p && p !== "443" ? `:${p}` : "";
+      return `https://${host}${port}/login`;
+    },
+    buildWebFormFields(state) {
+      const fields = [
+        `username > {Username} (searchby=id)`,
+        `secretkey > {Password} (searchby=id)`,
+        `login_button > (Button) (searchby=id)`,
+        `//*^[@id="err_msg" or contains(@class,"error-message") or contains(@class,"error-msg")^] > (Failure) (searchby=xpath)(message=FortiGate authentication failed - verify Vault credentials, admin trusthost includes PSM IPs, or FortiToken 2FA is not required for this admin)`,
+      ];
+      if (state.productOpts.postBanner === "accept") {
+        fields.push(`//button^[contains(normalize-space(.),"Accept")^] > (Button) (searchby=xpath)`);
+      }
+      fields.push(`//*^[contains(@class,"navbar") or contains(@class,"sidebar") or contains(@class,"nav-tree") or @id="navbar-view"^] > (Validation) (searchby=xpath)`);
+      return fields;
+    },
+    alert: {
+      title: "Whitelist CyberArk PSM IPs in FortiGate Admin trusthost1..10",
+      text: "FortiGate silently rejects GUI logins from unlisted source IPs whenever trusthost is set on the admin account. Add every PSM server IP to trusthost1..10 and disable FortiToken 2FA on the vaulted admin.",
+    },
+    checklist(state) {
+      return [
+        {
+          title: "Add PSM IPs to Admin trusthost1..10",
+          body: `On ${state.primaryAddress}: config system admin > edit "${state.username}" > set trusthost1 <PSM-IP> 255.255.255.255.`,
+        },
+        {
+          title: "Verify admin-sport & Interface allowaccess https",
+          body: `Ensure TCP ${state.productOpts.adminPort || "443"} is open from PSM and 'allowaccess https' is enabled on the management interface.`,
+        },
+        {
+          title: "Disable 2FA & Handle Post-Login Banner",
+          body: "Set 'set two-factor disable' on the vaulted admin (MFA is enforced at CyberArk PVWA) and enable the Accept click if post-login-banner is active.",
+        },
+        {
+          title: "Match Password Policy & Lockout Threshold",
+          body: "Align CyberArk Platform with 'config system password-policy', add '>' to ForbiddenCharacters, and keep CPM retries below admin-lockout-threshold.",
+        },
+      ];
+    },
+    targetScriptName: "fortigate-api-prep.sh",
+    buildTargetScript(state) {
+      const port = state.productOpts.adminPort || "443";
+      return `#!/usr/bin/env bash
+# Target verification via Fortinet FortiOS REST API v2
+FGT="https://${state.primaryAddress}:${port}"
+read -r -s -p "FortiGate REST API Bearer Token: " TOK && echo ""
+curl -sSk -H "Authorization: Bearer \${TOK}" "\${FGT}/api/v2/monitor/system/status" | jq '{version,serial,hostname:.results.hostname}'
+curl -sSk -H "Authorization: Bearer \${TOK}" "\${FGT}/api/v2/cmdb/system/global" | jq '.results | {"admin-sport","post-login-banner","admin-lockout-threshold"}'
+curl -sSk -H "Authorization: Bearer \${TOK}" "\${FGT}/api/v2/cmdb/system/admin" | jq '.results[] | {name,accprofile,"two-factor",trusthost1,trusthost2}'
+unset TOK`;
+    },
+  },
+
+  eginnovations: {
+    id: "eginnovations",
+    folder: "16-eg-innovations",
+    name: "eG Innovations",
+    shortTag: "eG 7.x",
+    subtitle: "eG Enterprise Manager Web Console (:7077 EgLoginServlet)",
+    ccIdBase: "PSM-eGEnterpriseWeb",
+    displayName: "eG Enterprise Manager Console (HTTPS)",
+    platformId: "eG-Enterprise-Web",
+    safeName: "INFRA-MONITORING-PROD",
+    primaryAddress: "eg-mgr-01.corp.local",
+    remoteHosts: ["eg-mgr-01.corp.local", "eg-mgr-02.corp.local"],
+    accountName: "eG-Enterprise-Admin-Sample",
+    username: "svc-eg-admin",
+    logonDomain: "",
+    defaultPort: "7077",
+    actionTimeout: 20,
+    pageLoadTimeout: 45,
+    remoteMachineLabel: "Target eG Manager (Primary / Secondary)",
+    options: [
+      {
+        key: "egSchemePort",
+        label: "eG Manager Protocol & Port",
+        type: "select",
+        default: "https7077",
+        choices: [
+          { value: "https7077", label: "HTTPS :7077 (SSL-enabled default — recommended)" },
+          { value: "https443", label: "HTTPS :443 (reverse proxy / standard SSL port)" },
+          { value: "http7077", label: "HTTP :7077 (non-SSL lab / legacy install)" },
+        ],
+      },
+      {
+        key: "egDomain",
+        label: "User Authentication Mode",
+        type: "select",
+        default: "local",
+        choices: [
+          { value: "local", label: "Local eG User (default)" },
+          { value: "domain", label: "AD Domain User (select Domain dropdown 'CORP')" },
+        ],
+      },
+    ],
+    buildLogonUrl(state) {
+      const host = state.mode === "multi" ? "{PSMRemoteMachine}" : "{Address}";
+      const sp = state.productOpts.egSchemePort || "https7077";
+      if (sp === "https443") return `https://${host}/final/servlet/com.egurkha.EgLoginServlet`;
+      if (sp === "http7077") return `http://${host}:7077/final/servlet/com.egurkha.EgLoginServlet`;
+      return `https://${host}:7077/final/servlet/com.egurkha.EgLoginServlet`;
+    },
+    buildWebFormFields(state) {
+      const fields = [];
+      if (state.productOpts.egDomain === "domain") {
+        fields.push(`//select^[contains(@name,"domain") or contains(@id,"domain")^] > CORP (searchby=xpath)`);
+      }
+      fields.push(
+        `//input^[(@type="text" or not(@type)) and (contains(@name,"user") or contains(@id,"user") or contains(@name,"uname") or contains(@name,"login"))^] > {Username} (searchby=xpath)`,
+        `//input^[@type="password"^] > {Password} (searchby=xpath)`,
+        `//*^[@type="submit" or @type="image" or @id="loginButton" or contains(@class,"login-btn") or normalize-space(.)="Login" or normalize-space(.)="LOGIN" or normalize-space(.)="Sign In"^] > (Button) (searchby=xpath)`,
+        `//*^[contains(@class,"error") or contains(@class,"errormsg") or contains(@id,"error") or contains(@class,"alert")^] > (Failure) (searchby=xpath)(message=eG Manager authentication failed - verify Vault credentials, user domain, or that the user is not locked/expired)`,
+        `//*^[contains(@class,"header") or contains(@class,"menu") or contains(@id,"menu") or contains(@class,"navbar")^] > (Validation) (searchby=xpath)`
+      );
+      return fields;
+    },
+    alert: {
+      title: "Do NOT Use egQuickLaunch.jsp (Leaks Password in URL)",
+      text: "Keep quick_launch=false in eg_services.ini. egQuickLaunch.jsp passes the password in plaintext query parameters; always inject credentials via PSM WebForm into EgLoginServlet instead.",
+    },
+    checklist(state) {
+      return [
+        {
+          title: "Keep quick_launch=false in eg_services.ini",
+          body: "Never pass passwords via egQuickLaunch.jsp?user=..&pass=.. — use PSM WebForm injection on EgLoginServlet.",
+        },
+        {
+          title: "Allow TCP 7077 (or 443) from PSM to eG Manager",
+          body: `Permit traffic from all PSM servers to ${state.primaryAddress} and enable SSL on eG Manager Tomcat.`,
+        },
+        {
+          title: "Assign a Dedicated Single-Role User",
+          body: `Create "${state.username}" under Admin > Users. Assigning a single role avoids an intermediate role-picker screen after login.`,
+        },
+        {
+          title: "Verify Selectors with EnableTrace=Yes on First Launch",
+          body: "eG Manager JSP input names vary slightly across 7.x builds — verify and tighten XPaths on initial test, and exclude '>' in ForbiddenCharacters.",
+        },
+      ];
+    },
+    targetScriptName: "eg-api-prep.sh",
+    buildTargetScript(state) {
+      const sp = state.productOpts.egSchemePort || "https7077";
+      const base = sp === "https443" ? `https://${state.primaryAddress}` : sp === "http7077" ? `http://${state.primaryAddress}:7077` : `https://${state.primaryAddress}:7077`;
+      return `#!/usr/bin/env bash
+# Target verification via eG Enterprise REST API (/api/eg/*)
+EG="${base}"
+read -r -p "eG user: " U && read -r -s -p "Password: " P && echo ""
+PWD_B64=$(printf '%s' "\${P}" | base64 | tr -d '\\n'); unset P
+curl -sSk -o /dev/null -w "Login Servlet HTTP: %{http_code}\\n" "\${EG}/final/servlet/com.egurkha.EgLoginServlet"
+curl -sSk -X POST -H "Content-Type: application/json" -H "managerurl: \${EG}" -H "user: \${U}" -H "pwd: \${PWD_B64}" \\
+  -d '{"showDetails":"false"}' "\${EG}/api/eg/analytics/getAlarms" | head -c 300; echo ""`;
+    },
+  },
 };
 
 /* ============================================================================

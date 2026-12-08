@@ -1,0 +1,19 @@
+# ==============================================================================
+# CyberArk PSM WebFormFields - Fortinet FortiGate FortiOS 7.0 / 7.2 / 7.4 / 7.6 Web GUI
+# ==============================================================================
+# LogonURL (Single-Target): https://{Address}/login
+# LogonURL (Multi-Target):  https://{PSMRemoteMachine}/login
+# FortiOS login form: username / secretkey / login_button.
+# Custom admin HTTPS port (config system global > set admin-sport 8443): append :8443 to LogonURL.
+# Disable post-login-banner or add a (Button) click for the Accept button (see README).
+# XPath brackets are caret-escaped (^[ ^]) per CyberArk WebAppDispatcher rules.
+# ==============================================================================
+
+username > {Username} (searchby=id)
+secretkey > {Password} (searchby=id)
+login_button > (Button) (searchby=id)
+//*^[@id="err_msg" or contains(@class,"error-message") or contains(@class,"error-msg")^] > (Failure) (searchby=xpath)(message=FortiGate authentication failed - verify Vault credentials, admin trusthost includes PSM IPs, or FortiToken 2FA is not required for this admin)
+//*^[contains(@class,"navbar") or contains(@class,"sidebar") or contains(@class,"nav-tree") or @id="navbar-view"^] > (Validation) (searchby=xpath)
+
+# Optional - accept a post-login disclaimer banner (insert BEFORE the Validation line):
+# //button^[contains(normalize-space(.),"Accept")^] > (Button) (searchby=xpath)

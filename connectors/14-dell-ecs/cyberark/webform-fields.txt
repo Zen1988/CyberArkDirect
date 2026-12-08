@@ -1,0 +1,16 @@
+# ==============================================================================
+# CyberArk PSM WebFormFields - Dell ECS 3.6 / 3.7 / 3.8 Management Portal
+# ==============================================================================
+# LogonURL (Single-Target): https://{Address}/
+# LogonURL (Multi-Target):  https://{PSMRemoteMachine}/
+# ECS Portal is served on TCP 443 of any ECS node (or the management load-balancer VIP).
+# Management REST API (used by the prep script) is TCP 4443 - same credentials.
+# Only ECS management users (System Admin / System Monitor / Namespace Admin) can log in - not object users.
+# XPath brackets are caret-escaped (^[ ^]) per CyberArk WebAppDispatcher rules.
+# ==============================================================================
+
+//input^[@id="username" or @name="username" or @type="text"^] > {Username} (searchby=xpath)
+//input^[@id="password" or @name="password" or @type="password"^] > {Password} (searchby=xpath)
+//*^[@type="submit" or @id="loginButton" or normalize-space(.)="Sign In" or normalize-space(.)="Login"^] > (Button) (searchby=xpath)
+//*^[contains(@class,"error") or contains(@class,"alert-danger") or contains(@class,"login-error")^] > (Failure) (searchby=xpath)(message=Dell ECS Portal authentication failed - verify Vault credentials, management user role, or account lockout)
+//*^[contains(@class,"navbar") or contains(@class,"sidebar") or contains(@class,"left-nav") or contains(@class,"app-header")^] > (Validation) (searchby=xpath)

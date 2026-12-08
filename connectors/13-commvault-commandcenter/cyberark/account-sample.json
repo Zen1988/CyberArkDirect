@@ -1,0 +1,19 @@
+{
+  "name": "Commvault-CommandCenter-Admin-Sample",
+  "address": "cv-commserve-01.corp.local",
+  "userName": "svc-cv-admin",
+  "platformId": "Commvault-CommandCenter-Web",
+  "safeName": "INFRA-BACKUP-PROD",
+  "secretType": "password",
+  "secret": "REPLACE_WITH_INITIAL_PASSWORD_THEN_ROTATE_VIA_CPM",
+  "platformAccountProperties": {
+    "Port": "443"
+  },
+  "secretManagement": {
+    "automaticManagementEnabled": true
+  },
+  "remoteMachinesAccess": {
+    "remoteMachines": "cv-commserve-01.corp.local;cv-webserver-02.corp.local;cv-dr-01.corp.local",
+    "accessRestrictedToRemoteMachines": true
+  }
+}

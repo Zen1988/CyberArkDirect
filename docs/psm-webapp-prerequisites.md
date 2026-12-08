@@ -61,6 +61,11 @@ Ensure firewalls between **PSM Server subnet** and **Management VLANs** permit:
 | **Check Point Smart-1** | TCP `443` (or `4434`) | Must whitelist PSM Server IPs in **Trusted GUI Clients** on Smart-1 |
 | **F5 BIG-IP** | TCP `443` (or `8443` single-NIC VE) | PSM Server IPs must be in `sys httpd allow` on every unit (and Port Lockdown if using a self-IP) |
 | **F5 BIG-IQ CM** | TCP `443` | Allow PSM to Primary, Secondary and floating IP; DCD nodes need no PSM access |
+| **Dell NetWorker (NWUI)** | TCP `9090` | Modern NWUI web console (`:9090/nwui`); legacy Java NMC (`:9000`) is not WebForm-compatible |
+| **Commvault Command Center** | TCP `443` | Exclude vaulted accounts from Commvault 2FA & SAML auto-redirect |
+| **Dell ECS Portal** | TCP `443` (`4443` API) | Management Portal uses `443`; Management REST API & CPM prep use `4443` |
+| **Fortinet FortiGate** | TCP `443` (or `admin-sport`) | Add PSM Server IPs to admin `trusthost1..10`; disable 2FA on vaulted admin |
+| **eG Innovations Manager** | TCP `7077` (or `443`) | Keep `quick_launch=false` (never pass passwords in `egQuickLaunch.jsp` URL) |
 | **DNS** | UDP/TCP `53` | PSM must resolve all target FQDNs accurately |
 
 ---

@@ -1,0 +1,19 @@
+{
+  "name": "eG-Enterprise-Admin-Sample",
+  "address": "eg-mgr-01.corp.local",
+  "userName": "svc-eg-admin",
+  "platformId": "eG-Enterprise-Web",
+  "safeName": "INFRA-MONITORING-PROD",
+  "secretType": "password",
+  "secret": "REPLACE_WITH_INITIAL_PASSWORD_THEN_ROTATE_VIA_CPM",
+  "platformAccountProperties": {
+    "Port": "7077"
+  },
+  "secretManagement": {
+    "automaticManagementEnabled": true
+  },
+  "remoteMachinesAccess": {
+    "remoteMachines": "eg-mgr-01.corp.local;eg-mgr-02.corp.local",
+    "accessRestrictedToRemoteMachines": true
+  }
+}

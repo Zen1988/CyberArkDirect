@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ConnectionComponent Id="PSM-FortiGateWeb" FullScreen="Yes" Height="1080" Width="1920" EnableWindowScrollbar="No" EnableToolbars="No" DisplayName="Fortinet FortiGate Web GUI (HTTPS)" Type="CyberArk.PasswordVault.TransparentConnection.PSM.PSMConnectionComponent, CyberArk.PasswordVault.TransparentConnection.PSM">
+  <ComponentParameters />
+  <UserParameters>
+    <Parameter Name="AllowMappingLocalDrives" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="No" Visible="No" Required="No" EnforceInDualControlRequest="No" />
+    <Parameter Name="AllowSelectHTML5" DisplayName="Connect using HTML5 Gateway" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="Yes" Visible="Yes" Required="No" EnforceInDualControlRequest="No" />
+  </UserParameters>
+  <TargetSettings Protocol="HTTP" ClientApp="Chrome" ClientDispatcher="&quot;{PSMComponentsFolder}\CyberArk.PSM.WebAppDispatcher.exe&quot; &quot;{PSMComponentsFolder}&quot;" ClientInvokeType="WebForm" ConnectionComponentInitTimeout="20000">
+    <ClientSpecific>
+      <Parameter Name="ActionTimeout" Value="20" />
+      <Parameter Name="PageLoadTimeout" Value="45" />
+      <Parameter Name="WaitForElementActionableTimeout" Value="20" />
+      <Parameter Name="BrowserDriverCommandTimeout" Value="60" />
+      <Parameter Name="MinimizeBrowserWhenLoading" Value="Yes" />
+      <Parameter Name="EnableTrace" Value="No" />
+    </ClientSpecific>
+    <LockAppWindow Enable="Yes" MainWindowClass="Chrome_WidgetWin_1" Timeout="20000" SearchWindowWaitTimeout="30" />
+    <WebFormSettings LogonURL="https://{Address}/login" FormName="" SubmitButton="" WebFormFields="username > {Username} (searchby=id)&#xA;secretkey > {Password} (searchby=id)&#xA;login_button > (Button) (searchby=id)&#xA;//*^[@id=&quot;err_msg&quot; or contains(@class,&quot;error-message&quot;) or contains(@class,&quot;error-msg&quot;)^] > (Failure) (searchby=xpath)(message=FortiGate authentication failed - verify Vault credentials, admin trusthost includes PSM IPs, or FortiToken 2FA is not required for this admin)&#xA;//*^[contains(@class,&quot;navbar&quot;) or contains(@class,&quot;sidebar&quot;) or contains(@class,&quot;nav-tree&quot;) or @id=&quot;navbar-view&quot;^] > (Validation) (searchby=xpath)" EnforceCertificateValidation="No" />
+    <Capabilities>
+      <Capability Id="KeystrokesAudit" />
+      <Capability Id="KeystrokesTextRecorder" />
+    </Capabilities>
+  </TargetSettings>
+</ConnectionComponent>

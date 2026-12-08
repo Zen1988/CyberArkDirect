@@ -1,0 +1,21 @@
+# ==============================================================================
+# CyberArk PSM WebFormFields - eG Innovations eG Enterprise 7.x Manager Web Console
+# ==============================================================================
+# LogonURL (Single-Target): https://{Address}:7077/final/servlet/com.egurkha.EgLoginServlet
+# LogonURL (Multi-Target):  https://{PSMRemoteMachine}:7077/final/servlet/com.egurkha.EgLoginServlet
+# Default eG Manager port is 7077 (HTTPS if SSL-enabled at install, else HTTP).
+# DO NOT use egQuickLaunch.jsp?user=..&pass=.. - it puts the password in the URL / browser history.
+# Domain users: store DOMAIN\username, or enable the domain dropdown line below.
+# XPath brackets are caret-escaped (^[ ^]) per CyberArk WebAppDispatcher rules.
+# ==============================================================================
+
+//input^[(@type="text" or not(@type)) and (contains(@name,"user") or contains(@id,"user") or contains(@name,"uname") or contains(@name,"login"))^] > {Username} (searchby=xpath)
+//input^[@type="password"^] > {Password} (searchby=xpath)
+//*^[@type="submit" or @type="image" or @id="loginButton" or contains(@class,"login-btn") or normalize-space(.)="Login" or normalize-space(.)="LOGIN" or normalize-space(.)="Sign In"^] > (Button) (searchby=xpath)
+//*^[contains(@class,"error") or contains(@class,"errormsg") or contains(@id,"error") or contains(@class,"alert")^] > (Failure) (searchby=xpath)(message=eG Manager authentication failed - verify Vault credentials, user domain, or that the user is not locked/expired)
+//*^[contains(@class,"header") or contains(@class,"menu") or contains(@id,"menu") or contains(@class,"navbar")^] > (Validation) (searchby=xpath)
+
+# Optional - select the user domain (insert BEFORE the Username line; replace CORP):
+# //select^[contains(@name,"domain") or contains(@id,"domain")^] > CORP (searchby=xpath)
+# Optional - eG asks some users to pick a role group after login; add a click for it:
+# //*^[normalize-space(.)="Monitor" or normalize-space(.)="MONITOR"^] > (Button) (searchby=xpath)

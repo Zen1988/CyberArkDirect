@@ -25,6 +25,11 @@ Production-ready **CyberArk PSM Direct Launch** templates, **REST API automation
 | **09** | **Check Point Smart-1 (R81/R82)** | Web SmartConsole + Gaia Portal | [`CC-PSM-CheckPointSmart1Web.xml`](connectors/09-checkpoint-smart1/cyberark/CC-PSM-CheckPointSmart1Web.xml) | [`CC-PSM-CheckPointSmart1Web-MultiTarget.xml`](connectors/09-checkpoint-smart1/cyberark/CC-PSM-CheckPointSmart1Web-MultiTarget.xml) | [`smart1-api-prep.sh`](connectors/09-checkpoint-smart1/target-setup/smart1-api-prep.sh) | [README](connectors/09-checkpoint-smart1/README.md) |
 | **10** | **F5 BIG-IP (TMOS 15.1–17.x)** | TMUI `/tmui/login.jsp` (LTM, DNS, ASM, APM) | [`CC-PSM-F5BIGIPWeb.xml`](connectors/10-f5-bigip/cyberark/CC-PSM-F5BIGIPWeb.xml) | [`CC-PSM-F5BIGIPWeb-MultiTarget.xml`](connectors/10-f5-bigip/cyberark/CC-PSM-F5BIGIPWeb-MultiTarget.xml) | [`f5-bigip-api-prep.sh`](connectors/10-f5-bigip/target-setup/f5-bigip-api-prep.sh) | [README](connectors/10-f5-bigip/README.md) |
 | **11** | **F5 BIG-IQ Centralized Management 8.x** | Web UI `/ui/login/` (Local / LDAP / RADIUS / TACACS+) | [`CC-PSM-F5BIGIQWeb.xml`](connectors/11-f5-bigiq/cyberark/CC-PSM-F5BIGIQWeb.xml) | [`CC-PSM-F5BIGIQWeb-MultiTarget.xml`](connectors/11-f5-bigiq/cyberark/CC-PSM-F5BIGIQWeb-MultiTarget.xml) | [`f5-bigiq-api-prep.sh`](connectors/11-f5-bigiq/target-setup/f5-bigiq-api-prep.sh) | [README](connectors/11-f5-bigiq/README.md) |
+| **12** | **Dell NetWorker 19.x (NWUI)** | HTTPS `:9090/nwui` (AUTHC) | [`CC-PSM-DellNetWorkerWeb.xml`](connectors/12-dell-networker/cyberark/CC-PSM-DellNetWorkerWeb.xml) | [`CC-PSM-DellNetWorkerWeb-MultiTarget.xml`](connectors/12-dell-networker/cyberark/CC-PSM-DellNetWorkerWeb-MultiTarget.xml) | [`networker-api-prep.sh`](connectors/12-dell-networker/target-setup/networker-api-prep.sh) | [README](connectors/12-dell-networker/README.md) |
+| **13** | **Commvault Command Center (11.2x–11.4x)** | HTTPS `/commandcenter/` (2-step) | [`CC-PSM-CommvaultCommandCenterWeb.xml`](connectors/13-commvault-commandcenter/cyberark/CC-PSM-CommvaultCommandCenterWeb.xml) | [`CC-PSM-CommvaultCommandCenterWeb-MultiTarget.xml`](connectors/13-commvault-commandcenter/cyberark/CC-PSM-CommvaultCommandCenterWeb-MultiTarget.xml) | [`commvault-api-prep.sh`](connectors/13-commvault-commandcenter/target-setup/commvault-api-prep.sh) | [README](connectors/13-commvault-commandcenter/README.md) |
+| **14** | **Dell ECS / ObjectScale (3.6–3.8)** | HTTPS `:443` (API `:4443`) | [`CC-PSM-DellECSWeb.xml`](connectors/14-dell-ecs/cyberark/CC-PSM-DellECSWeb.xml) | [`CC-PSM-DellECSWeb-MultiTarget.xml`](connectors/14-dell-ecs/cyberark/CC-PSM-DellECSWeb-MultiTarget.xml) | [`ecs-api-prep.sh`](connectors/14-dell-ecs/target-setup/ecs-api-prep.sh) | [README](connectors/14-dell-ecs/README.md) |
+| **15** | **Fortinet FortiGate (FortiOS 7.x)** | HTTPS `/login` (`trusthost`) | [`CC-PSM-FortiGateWeb.xml`](connectors/15-fortinet-fortigate/cyberark/CC-PSM-FortiGateWeb.xml) | [`CC-PSM-FortiGateWeb-MultiTarget.xml`](connectors/15-fortinet-fortigate/cyberark/CC-PSM-FortiGateWeb-MultiTarget.xml) | [`fortigate-api-prep.sh`](connectors/15-fortinet-fortigate/target-setup/fortigate-api-prep.sh) | [README](connectors/15-fortinet-fortigate/README.md) |
+| **16** | **eG Innovations eG Enterprise (7.x)** | HTTPS `:7077` (`EgLoginServlet`) | [`CC-PSM-eGEnterpriseWeb.xml`](connectors/16-eg-innovations/cyberark/CC-PSM-eGEnterpriseWeb.xml) | [`CC-PSM-eGEnterpriseWeb-MultiTarget.xml`](connectors/16-eg-innovations/cyberark/CC-PSM-eGEnterpriseWeb-MultiTarget.xml) | [`eg-api-prep.sh`](connectors/16-eg-innovations/target-setup/eg-api-prep.sh) | [README](connectors/16-eg-innovations/README.md) |
 
 > **Roadmap (Next Folders):** Custos, Cisco ISE, CyberArk CPM REST/Web Password Rotation Plugins.
 
@@ -95,6 +100,11 @@ CyberArkDirect/
 │   ├── 08-linux-network-ssh/      # Linux & Network SSH (PSM-SSH + PSMP)
 │   ├── 09-checkpoint-smart1/      # Check Point Smart-1 (Web SmartConsole & Gaia)
 │   ├── 10-f5-bigip/               # F5 BIG-IP TMUI Configuration Utility
-│   └── 11-f5-bigiq/               # F5 BIG-IQ Centralized Management
+│   ├── 11-f5-bigiq/               # F5 BIG-IQ Centralized Management
+│   ├── 12-dell-networker/         # Dell NetWorker 19.x Management Web UI (NWUI)
+│   ├── 13-commvault-commandcenter/# Commvault Command Center (11.2x–11.4x)
+│   ├── 14-dell-ecs/               # Dell ECS / ObjectScale Management Portal
+│   ├── 15-fortinet-fortigate/     # Fortinet FortiGate Web GUI (FortiOS 7.x)
+│   └── 16-eg-innovations/         # eG Innovations eG Enterprise Manager (7.x)
 └── ui/                            # CyberArkDirect Configurator Studio (HTML/CSS/JS)
 ```

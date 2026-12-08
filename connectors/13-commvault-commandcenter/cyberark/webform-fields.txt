@@ -1,0 +1,19 @@
+# ==============================================================================
+# CyberArk PSM WebFormFields - Commvault Command Center (11.2x / 11.3x / 11.4x - Commvault Cloud self-hosted)
+# ==============================================================================
+# LogonURL (Single-Target): https://{Address}/commandcenter/
+# LogonURL (Multi-Target):  https://{PSMRemoteMachine}/commandcenter/
+# Modern Command Center uses a two-step login (User name -> Continue -> Password).
+# The if/end-if block clicks Continue only when it exists, so older single-page logins also work.
+# AD users: store the Vault userName as DOMAIN\username (or user@domain.com).
+# XPath brackets are caret-escaped (^[ ^]) per CyberArk WebAppDispatcher rules.
+# ==============================================================================
+
+//input^[@id="username" or @name="username" or @type="email"^] > {Username} (searchby=xpath)
+if ((//button^[@id="continuebtn" or normalize-space(.)="Continue" or normalize-space(.)="Next"^] > (Condition) (searchby=xpath) (Exists eq True)))
+//button^[@id="continuebtn" or normalize-space(.)="Continue" or normalize-space(.)="Next"^] > (Button) (searchby=xpath)
+end-if
+//input^[@id="password" or @name="password" or @type="password"^] > {Password} (searchby=xpath)
+//button^[@id="loginbtn" or @type="submit" or normalize-space(.)="Login" or normalize-space(.)="Log in" or normalize-space(.)="Sign in"^] > (Button) (searchby=xpath)
+//*^[contains(@class,"error") or contains(@class,"alert-danger") or @role="alert"^] > (Failure) (searchby=xpath)(message=Commvault Command Center authentication failed - verify Vault credentials, DOMAIN\username format, or that 2FA/SAML is not enforced for this account)
+//*^[contains(@class,"navbar") or contains(@class,"nav-container") or contains(@class,"header") or @id="main-nav"^] > (Validation) (searchby=xpath)

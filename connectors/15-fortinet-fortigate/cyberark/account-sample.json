@@ -1,0 +1,19 @@
+{
+  "name": "FortiGate-SecAdmin-Sample",
+  "address": "fgt-dc1-pri.corp.local",
+  "userName": "svc-fgt-admin",
+  "platformId": "Fortinet-FortiGate-Web",
+  "safeName": "INFRA-SECURITY-PROD",
+  "secretType": "password",
+  "secret": "REPLACE_WITH_INITIAL_PASSWORD_THEN_ROTATE_VIA_CPM",
+  "platformAccountProperties": {
+    "Port": "443"
+  },
+  "secretManagement": {
+    "automaticManagementEnabled": true
+  },
+  "remoteMachinesAccess": {
+    "remoteMachines": "fgt-dc1-pri.corp.local;fgt-dc2-pri.corp.local;fgt-dmz-01.corp.local",
+    "accessRestrictedToRemoteMachines": true
+  }
+}

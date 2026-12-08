@@ -1,0 +1,19 @@
+{
+  "name": "Dell-ECS-SysAdmin-Sample",
+  "address": "ecs-mgmt-vip.corp.local",
+  "userName": "svc-ecs-admin",
+  "platformId": "Dell-ECS-Web",
+  "safeName": "INFRA-STORAGE-PROD",
+  "secretType": "password",
+  "secret": "REPLACE_WITH_INITIAL_PASSWORD_THEN_ROTATE_VIA_CPM",
+  "platformAccountProperties": {
+    "Port": "443"
+  },
+  "secretManagement": {
+    "automaticManagementEnabled": true
+  },
+  "remoteMachinesAccess": {
+    "remoteMachines": "ecs-mgmt-vip.corp.local;ecs-vdc1-n1.corp.local;ecs-vdc2-n1.corp.local",
+    "accessRestrictedToRemoteMachines": true
+  }
+}
