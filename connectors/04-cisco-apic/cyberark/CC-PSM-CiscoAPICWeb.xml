@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ConnectionComponent Id="PSM-CiscoAPICWeb" FullScreen="Yes" Height="1080" Width="1920" EnableWindowScrollbar="No" EnableToolbars="No" DisplayName="Cisco APIC Controller (HTTPS)" Type="CyberArk.PasswordVault.TransparentConnection.PSM.PSMConnectionComponent, CyberArk.PasswordVault.TransparentConnection.PSM">
+  <ComponentParameters />
+  <UserParameters>
+    <Parameter Name="AllowMappingLocalDrives" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="No" Visible="No" Required="No" EnforceInDualControlRequest="No" />
+    <Parameter Name="AllowSelectHTML5" DisplayName="Connect using HTML5 Gateway" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="Yes" Visible="Yes" Required="No" EnforceInDualControlRequest="No" />
+  </UserParameters>
+  <TargetSettings Protocol="HTTP" ClientApp="Chrome" ClientDispatcher="&quot;{PSMComponentsFolder}\CyberArk.PSM.WebAppDispatcher.exe&quot; &quot;{PSMComponentsFolder}&quot;" ClientInvokeType="WebForm" ConnectionComponentInitTimeout="20000">
+    <ClientSpecific>
+      <Parameter Name="ActionTimeout" Value="20" />
+      <Parameter Name="PageLoadTimeout" Value="60" />
+      <Parameter Name="WaitForElementActionableTimeout" Value="20" />
+      <Parameter Name="BrowserDriverCommandTimeout" Value="60" />
+      <Parameter Name="MinimizeBrowserWhenLoading" Value="Yes" />
+      <Parameter Name="EnableTrace" Value="No" />
+    </ClientSpecific>
+    <LockAppWindow Enable="Yes" MainWindowClass="Chrome_WidgetWin_1" Timeout="20000" SearchWindowWaitTimeout="30" />
+    <WebFormSettings LogonURL="https://{Address}/" FormName="" SubmitButton="" WebFormFields="//input^[@id=&quot;username&quot; or @name=&quot;username&quot; or @placeholder=&quot;Username&quot;^] > {Username} (searchby=xpath)&#xA;//input^[@id=&quot;password&quot; or @name=&quot;password&quot; or @type=&quot;password&quot;^] > {Password} (searchby=xpath)&#xA;//button^[@type=&quot;submit&quot; or contains(text(),&quot;Login&quot;) or contains(text(),&quot;Sign In&quot;)^] > (Button) (searchby=xpath)&#xA;//div^[contains(@class,&quot;error&quot;) or contains(@class,&quot;alert-danger&quot;)^] > (Failure) (searchby=xpath)(message=Cisco APIC authentication failed - check credentials, AAA login domain prefix, or max sessions)&#xA;//nav^[contains(@class,&quot;nav&quot;) or contains(@class,&quot;header&quot;)^] > (Validation) (searchby=xpath)&#xA;//div^[contains(@class,&quot;main-header&quot;) or contains(@id,&quot;app-header&quot;)^] > (Validation) (searchby=xpath)" EnforceCertificateValidation="No" />
+    <Capabilities>
+      <Capability Id="KeystrokesAudit" />
+      <Capability Id="KeystrokesTextRecorder" />
+    </Capabilities>
+  </TargetSettings>
+</ConnectionComponent>

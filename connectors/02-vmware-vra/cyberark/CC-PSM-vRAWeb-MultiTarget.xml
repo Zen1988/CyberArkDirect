@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ConnectionComponent Id="PSM-vRAWeb-MultiTarget" FullScreen="Yes" Height="1080" Width="1920" EnableWindowScrollbar="No" EnableToolbars="No" DisplayName="VMware vRA / Aria Automation (Select Target)" Type="CyberArk.PasswordVault.TransparentConnection.PSM.PSMConnectionComponent, CyberArk.PasswordVault.TransparentConnection.PSM">
+  <ComponentParameters />
+  <UserParameters>
+    <Parameter Name="PSMRemoteMachine" DisplayName="Target vRA / Aria Automation FQDN" Type="CyberArk.TransparentConnection.RemoteMachineUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="" Visible="Yes" Required="Yes" EnforceInDualControlRequest="No" />
+    <Parameter Name="AllowMappingLocalDrives" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="No" Visible="No" Required="No" EnforceInDualControlRequest="No" />
+    <Parameter Name="AllowSelectHTML5" DisplayName="Connect using HTML5 Gateway" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="Yes" Visible="Yes" Required="No" EnforceInDualControlRequest="No" />
+  </UserParameters>
+  <TargetSettings Protocol="HTTP" ClientApp="Chrome" ClientDispatcher="&quot;{PSMComponentsFolder}\CyberArk.PSM.WebAppDispatcher.exe&quot; &quot;{PSMComponentsFolder}&quot;" ClientInvokeType="WebForm" ConnectionComponentInitTimeout="20000">
+    <ClientSpecific>
+      <Parameter Name="ActionTimeout" Value="20" />
+      <Parameter Name="PageLoadTimeout" Value="60" />
+      <Parameter Name="WaitForElementActionableTimeout" Value="20" />
+      <Parameter Name="BrowserDriverCommandTimeout" Value="60" />
+      <Parameter Name="MinimizeBrowserWhenLoading" Value="Yes" />
+      <Parameter Name="EnableTrace" Value="No" />
+    </ClientSpecific>
+    <LockAppWindow Enable="Yes" MainWindowClass="Chrome_WidgetWin_1" Timeout="20000" SearchWindowWaitTimeout="30" />
+    <WebFormSettings LogonURL="https://{PSMRemoteMachine}/" FormName="" SubmitButton="" WebFormFields="if ((nextBtn > (Condition) (searchby=id) (Exists eq True)))&#xA;domain > {LogonDomain} (searchby=id)&#xA;nextBtn > (Button) (searchby=id)&#xA;end-if&#xA;username > {Username} (searchby=id)&#xA;password > {Password} (searchby=id)&#xA;signIn > (Button) (searchby=id)&#xA;error > (Failure) (searchby=id)(message=vRA / Workspace ONE Access authentication failed - verify Vault credentials or vIDM access policy)&#xA;main-container > (Validation) (searchby=class)&#xA;csp-header > (Validation) (searchby=class)" EnforceCertificateValidation="No" />
+    <Capabilities>
+      <Capability Id="KeystrokesAudit" />
+      <Capability Id="KeystrokesTextRecorder" />
+    </Capabilities>
+  </TargetSettings>
+</ConnectionComponent>

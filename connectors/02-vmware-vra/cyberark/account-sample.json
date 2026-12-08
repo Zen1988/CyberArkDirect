@@ -1,0 +1,20 @@
+{
+  "name": "vRA-Prod-OrgAdmin-Sample",
+  "address": "vra-prod-01.corp.local",
+  "userName": "svc-vra-admin",
+  "platformId": "VMware-vRA-Web",
+  "safeName": "INFRA-VMWARE-PROD",
+  "secretType": "password",
+  "secret": "REPLACE_WITH_INITIAL_PASSWORD_THEN_ROTATE_VIA_CPM",
+  "platformAccountProperties": {
+    "LogonDomain": "corp.local",
+    "Port": "443"
+  },
+  "secretManagement": {
+    "automaticManagementEnabled": true
+  },
+  "remoteMachinesAccess": {
+    "remoteMachines": "vra-prod-01.corp.local;vra-dr-01.corp.local;vra-stage-01.corp.local",
+    "accessRestrictedToRemoteMachines": true
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "NSXT-Prod-EnterpriseAdmin-Sample",
+  "address": "nsx-mgr-vip.corp.local",
+  "userName": "svc-nsx-admin@corp.local",
+  "platformId": "VMware-NSXT-Web",
+  "safeName": "INFRA-NETWORK-PROD",
+  "secretType": "password",
+  "secret": "REPLACE_WITH_INITIAL_PASSWORD_THEN_ROTATE_VIA_CPM",
+  "platformAccountProperties": {
+    "Port": "443"
+  },
+  "secretManagement": {
+    "automaticManagementEnabled": true
+  },
+  "remoteMachinesAccess": {
+    "remoteMachines": "nsx-mgr-vip.corp.local;nsx-mgr-01.corp.local;nsx-mgr-02.corp.local;nsx-mgr-03.corp.local",
+    "accessRestrictedToRemoteMachines": true
+  }
+}

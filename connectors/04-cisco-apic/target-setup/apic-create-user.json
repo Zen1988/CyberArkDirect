@@ -1,0 +1,32 @@
+{
+  "aaaUser": {
+    "attributes": {
+      "dn": "uni/userext/user-svc-aci-admin",
+      "name": "svc-aci-admin",
+      "pwd": "REPLACE_WITH_STRONG_INITIAL_PASSWORD",
+      "accountStatus": "active",
+      "descr": "CyberArk PSM/CPM managed ACI administrator account"
+    },
+    "children": [
+      {
+        "aaaUserDomain": {
+          "attributes": {
+            "dn": "uni/userext/user-svc-aci-admin/userdomain-all",
+            "name": "all"
+          },
+          "children": [
+            {
+              "aaaUserRole": {
+                "attributes": {
+                  "dn": "uni/userext/user-svc-aci-admin/userdomain-all/role-admin",
+                  "name": "admin",
+                  "privType": "writePriv"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

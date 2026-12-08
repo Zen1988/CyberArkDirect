@@ -1,0 +1,19 @@
+# ==============================================================================
+# CyberArk PSM WebFormFields - VMware NSX-T Manager (NSX 3.x / 4.x)
+# ==============================================================================
+# LogonURL (Single-Target): https://{Address}/login.jsp?idp=local
+# LogonURL (Multi-Target):  https://{PSMRemoteMachine}/login.jsp?idp=local
+#
+# Notes:
+#   - "?idp=local" bypasses vIDM/OIDC redirect screens and works for BOTH
+#     NSX local users (admin, audit) AND LDAP users (user@domain.local).
+#   - If storing LDAP domain separately in CyberArk LogonDomain, change line 1 to:
+#       username > {Username}@{LogonDomain} (searchby=id)
+# ==============================================================================
+
+username > {Username} (searchby=id)
+password > {Password} (searchby=id)
+//button^[@id="btn-login" or @type="submit"^] > (Button) (searchby=xpath)
+error > (Failure) (searchby=class)(message=NSX-T Manager authentication failed - for LDAP accounts verify user@domain format)
+main-container > (Validation) (searchby=class)
+header-nav > (Validation) (searchby=class)

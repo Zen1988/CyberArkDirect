@@ -1,0 +1,20 @@
+{
+  "name": "CiscoAPIC-Fabric1-Admin-Sample",
+  "address": "apic-01.corp.local",
+  "userName": "svc-aci-admin",
+  "platformId": "Cisco-APIC-Web",
+  "safeName": "INFRA-NETWORK-PROD",
+  "secretType": "password",
+  "secret": "REPLACE_WITH_INITIAL_PASSWORD_THEN_ROTATE_VIA_CPM",
+  "platformAccountProperties": {
+    "LogonDomain": "fallback",
+    "Port": "443"
+  },
+  "secretManagement": {
+    "automaticManagementEnabled": true
+  },
+  "remoteMachinesAccess": {
+    "remoteMachines": "apic-01.corp.local;apic-02.corp.local;apic-03.corp.local",
+    "accessRestrictedToRemoteMachines": true
+  }
+}

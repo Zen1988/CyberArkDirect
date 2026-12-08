@@ -1,0 +1,15 @@
+# ==============================================================================
+# CyberArk PSM WebFormFields - VMware vCenter Server 8.x / 9.x (vSphere Client)
+# ==============================================================================
+# LogonURL (Single-Target): https://{Address}/ui
+# LogonURL (Multi-Target):  https://{PSMRemoteMachine}/ui
+# Note: If storing AD/SSO domain separately in CyberArk LogonDomain, change line 1 to:
+#   username > {Username}@{LogonDomain} (searchby=id)
+# ==============================================================================
+
+username > {Username} (searchby=id)
+password > {Password} (searchby=id)
+submit > (Button) (searchby=id)
+response > (Failure) (searchby=id)(message=vCenter SSO authentication failed - verify Vault credentials or account lockout)
+main-container > (Validation) (searchby=class)
+branding > (Validation) (searchby=class)

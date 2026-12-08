@@ -1,0 +1,24 @@
+# ==============================================================================
+# CyberArk PSM WebFormFields - VMware vRA 8.x / Aria Automation (via vIDM)
+# ==============================================================================
+# LogonURL (Single-Target): https://{Address}/
+# LogonURL (Multi-Target):  https://{PSMRemoteMachine}/
+#
+# Conditional logic automatically supports BOTH:
+#   1) 2-Step vIDM login (Domain dropdown + Next button -> Username/Password)
+#   2) 1-Step vIDM login (when "Hide Domain Drop-Down" is enabled in vIDM)
+#
+# Ensure CyberArk account has LogonDomain set (e.g., corp.local or System Domain)
+# when using the 2-step vIDM domain screen.
+# ==============================================================================
+
+if ((nextBtn > (Condition) (searchby=id) (Exists eq True)))
+domain > {LogonDomain} (searchby=id)
+nextBtn > (Button) (searchby=id)
+end-if
+username > {Username} (searchby=id)
+password > {Password} (searchby=id)
+signIn > (Button) (searchby=id)
+error > (Failure) (searchby=id)(message=vRA / Workspace ONE Access authentication failed - verify Vault credentials or vIDM access policy)
+main-container > (Validation) (searchby=class)
+csp-header > (Validation) (searchby=class)

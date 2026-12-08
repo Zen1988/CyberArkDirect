@@ -1,0 +1,19 @@
+{
+  "name": "vCenter-Prod-Admin-Sample",
+  "address": "vcenter-prod-01.corp.local",
+  "userName": "svc-vsphere-admin@vsphere.local",
+  "platformId": "VMware-vCenter-Web",
+  "safeName": "INFRA-VMWARE-PROD",
+  "secretType": "password",
+  "secret": "REPLACE_WITH_INITIAL_PASSWORD_THEN_ROTATE_VIA_CPM",
+  "platformAccountProperties": {
+    "Port": "443"
+  },
+  "secretManagement": {
+    "automaticManagementEnabled": true
+  },
+  "remoteMachinesAccess": {
+    "remoteMachines": "vcenter-prod-01.corp.local;vcenter-dr-01.corp.local;vcenter-mgmt-01.corp.local",
+    "accessRestrictedToRemoteMachines": true
+  }
+}

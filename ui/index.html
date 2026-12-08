@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberArkDirect — PSM Zero-Password Connector Configurator</title>
+  <meta name="description" content="Generate production-ready CyberArk PSM WebApp Connection Component XMLs, import ZIP packages, PVWA REST API payloads, and target-device setup scripts with zero password exposure." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">CA</div>
+      <div class="brand-text">
+        <h1>CyberArkDirect Configurator</h1>
+        <p>Zero-password PSM direct launch packages, REST API onboarding &amp; target-device prep</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn" id="btnResetDefaults">Reset Sample</button>
+      <button type="button" class="btn btn-primary" id="btnDownloadZip">Download CyberArk Import ZIP</button>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <!-- Left Rail: Product Catalog -->
+    <aside class="catalog" aria-label="Supported Target Products">
+      <div class="section-label">Target Products</div>
+      <div class="product-list" id="productList"></div>
+
+      <div class="roadmap-list">
+        <div class="section-label">Planned Connectors</div>
+        <div class="roadmap-chips">
+          <span class="roadmap-chip">RDP</span>
+          <span class="roadmap-chip">SSH</span>
+          <span class="roadmap-chip">Nutanix Prism</span>
+          <span class="roadmap-chip">Palo Alto Panorama</span>
+          <span class="roadmap-chip">Custos</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Column: Configuration Form -->
+    <section class="panel" aria-label="Connector Configuration">
+      <div class="panel-header">
+        <div>
+          <h2 id="selectedProductTitle">VMware vCenter Server 8 / 9</h2>
+          <p id="selectedProductDesc">vSphere Client HTML5 &amp; vCenter SSO direct web launch</p>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <!-- Target Selection Mode -->
+        <div class="form-section">
+          <h3 class="form-section-title">1. CyberArk Target Selection Mode</h3>
+          <div class="segmented" role="tablist" aria-label="Target Selection Mode">
+            <button type="button" class="seg-btn active" id="modeSingle" data-mode="single">Single Target ({Address})</button>
+            <button type="button" class="seg-btn" id="modeMulti" data-mode="multi">Multi-Target Dropdown ({PSMRemoteMachine})</button>
+          </div>
+
+          <div class="field">
+            <label for="inputPrimaryAddress">
+              Primary Target FQDN / VIP
+              <span class="field-hint">Vault Account Address</span>
+            </label>
+            <input type="text" id="inputPrimaryAddress" class="mono" placeholder="vcenter-prod-01.corp.local" />
+          </div>
+
+          <div class="field" id="multiTargetSection">
+            <label for="inputAddHost">
+              CyberArk Approved Remote Machines
+              <span class="field-hint">User picks from PVWA dropdown</span>
+            </label>
+            <div class="chips-box" id="remoteHostsChips"></div>
+            <div class="inline-add">
+              <input type="text" id="inputAddHost" class="mono" placeholder="Add target FQDN (e.g. vcenter-dr-01.corp.local)" />
+              <button type="button" class="btn btn-sm" id="btnAddHost">Add</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CyberArk Vault & PSM Settings -->
+        <div class="form-section">
+          <h3 class="form-section-title">2. CyberArk Vault &amp; PSM Settings</h3>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="inputCcId">Connection Component ID</label>
+              <input type="text" id="inputCcId" class="mono" />
+            </div>
+            <div class="field">
+              <label for="inputPlatformId">Target Platform ID</label>
+              <input type="text" id="inputPlatformId" class="mono" />
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="inputSafeName">CyberArk Safe Name</label>
+              <input type="text" id="inputSafeName" class="mono" />
+            </div>
+            <div class="field">
+              <label for="inputAccountUser">Vaulted Account Username</label>
+              <input type="text" id="inputAccountUser" class="mono" />
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="inputLogonDomain">LogonDomain Property</label>
+              <input type="text" id="inputLogonDomain" class="mono" placeholder="corp.local" />
+            </div>
+            <div class="field">
+              <label for="inputPvwaUrl">PVWA Base URL</label>
+              <input type="url" id="inputPvwaUrl" class="mono" value="https://pvwa.corp.local" />
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="selectBrowser">PSM Browser</label>
+              <select id="selectBrowser">
+                <option value="Chrome">Google Chrome</option>
+                <option value="Edge">Microsoft Edge</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="selectArch">WebAppDispatcher</label>
+              <select id="selectArch">
+                <option value="64">64-bit ({PSMComponentsFolder})</option>
+                <option value="32">32-bit ({PSMComponentsFolder32})</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <strong>Allow HTML5 Gateway (`AllowSelectHTML5`)</strong>
+              <span>Let users launch browser sessions directly inside PVWA without RDP files</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleHtml5" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <strong>Enforce TLS Certificate Validation</strong>
+              <span>Enable in production after importing target CA into PSM Trusted Root</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleCertValidation" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Product-Specific Options -->
+        <div class="form-section" id="productOptionsSection">
+          <h3 class="form-section-title">3. Target Product Identity Options</h3>
+          <div id="productOptionsBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Output Tabs -->
+    <section class="panel output-panel" aria-label="Generated Configuration Output">
+      <div class="tabs-bar" role="tablist" aria-label="Output Artifacts">
+        <button type="button" class="tab-btn active" data-tab="xml">Connection Component XML</button>
+        <button type="button" class="tab-btn" data-tab="webform">WebFormFields</button>
+        <button type="button" class="tab-btn" data-tab="api">CyberArk REST API</button>
+        <button type="button" class="tab-btn" data-tab="target">Target Device Setup</button>
+        <button type="button" class="tab-btn" data-tab="policy">Zero-Password Safe Policy</button>
+      </div>
+
+      <!-- Tab 1: XML -->
+      <div class="tab-pane active" id="tab-xml">
+        <div class="url-strip">
+          <span class="url-strip-label">Resolved LogonURL</span>
+          <code id="previewLogonUrl">https://{Address}/ui</code>
+        </div>
+
+        <div class="code-card">
+          <div class="code-header">
+            <span class="code-filename" id="xmlFilename">CC-PSM-vCenterWeb.xml</span>
+            <div class="code-actions">
+              <button type="button" class="btn btn-sm btn-ghost-dark" id="btnCopyXml">Copy XML</button>
+              <button type="button" class="btn btn-sm btn-ghost-dark" id="btnDownloadXml">Download .xml</button>
+            </div>
+          </div>
+          <pre class="code-body" id="outputXml"></pre>
+        </div>
+      </div>
+
+      <!-- Tab 2: WebFormFields -->
+      <div class="tab-pane" id="tab-webform">
+        <div class="callout">
+          <strong>PVWA Manual Paste Path</strong>
+          Administration &rarr; Configuration Options &rarr; Connection Components &rarr; <code id="wfCcPath">PSM-vCenterWeb</code> &rarr; Target Settings &rarr; Web Form Settings &rarr; <code>WebFormFields</code>
+        </div>
+
+        <div class="code-card">
+          <div class="code-header">
+            <span class="code-filename">webform-fields.txt</span>
+            <div class="code-actions">
+              <button type="button" class="btn btn-sm btn-ghost-dark" id="btnCopyWebform">Copy WebFormFields</button>
+            </div>
+          </div>
+          <pre class="code-body" id="outputWebform"></pre>
+        </div>
+      </div>
+
+      <!-- Tab 3: CyberArk REST API -->
+      <div class="tab-pane" id="tab-api">
+        <div class="code-card">
+          <div class="code-header">
+            <span class="code-filename">POST /PasswordVault/API/Accounts/ — account-sample.json</span>
+            <div class="code-actions">
+              <button type="button" class="btn btn-sm btn-ghost-dark" id="btnCopyAccountJson">Copy JSON</button>
+            </div>
+          </div>
+          <pre class="code-body" id="outputAccountJson"></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-header">
+            <span class="code-filename">PowerShell &amp; Python REST API Deployment Commands</span>
+            <div class="code-actions">
+              <button type="button" class="btn btn-sm btn-ghost-dark" id="btnCopyApiCmds">Copy Commands</button>
+            </div>
+          </div>
+          <pre class="code-body" id="outputApiCmds"></pre>
+        </div>
+      </div>
+
+      <!-- Tab 4: Target Device Setup -->
+      <div class="tab-pane" id="tab-target">
+        <div id="targetAlertBox"></div>
+        <ol class="checklist" id="targetChecklist"></ol>
+
+        <div class="code-card">
+          <div class="code-header">
+            <span class="code-filename" id="targetScriptName">target-api-prep.sh</span>
+            <div class="code-actions">
+              <button type="button" class="btn btn-sm btn-ghost-dark" id="btnCopyTargetScript">Copy Script</button>
+            </div>
+          </div>
+          <pre class="code-body" id="outputTargetScript"></pre>
+        </div>
+      </div>
+
+      <!-- Tab 5: Safe Zero-Password Policy -->
+      <div class="tab-pane" id="tab-policy">
+        <div class="callout">
+          <strong>How Zero-Password Launch Is Enforced</strong>
+          Operators only receive <strong>List</strong> + <strong>Use</strong> permissions on the Safe. <strong>Retrieve</strong> (Show/Copy Password) is explicitly denied. CyberArk Digital Vault injects <code>{Username}</code> and <code>{Password}</code> directly into the hardened PSM browser in memory.
+        </div>
+
+        <table class="policy-table">
+          <thead>
+            <tr>
+              <th>Safe Member Permission</th>
+              <th>Operators / Engineers</th>
+              <th>PSM / CPM Users</th>
+              <th>Break-Glass Vault Admin</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>List accounts</td>
+              <td><span class="badge badge-allow">ALLOW</span></td>
+              <td><span class="badge badge-allow">ALLOW</span></td>
+              <td><span class="badge badge-allow">ALLOW</span></td>
+            </tr>
+            <tr>
+              <td>Use accounts (PSM Direct Connect)</td>
+              <td><span class="badge badge-allow">ALLOW</span></td>
+              <td><span class="badge badge-allow">ALLOW</span></td>
+              <td><span class="badge badge-allow">ALLOW</span></td>
+            </tr>
+            <tr>
+              <td>Retrieve accounts (Show / Copy Password)</td>
+              <td><span class="badge badge-deny">DENY</span></td>
+              <td><span class="badge badge-allow">ALLOW</span></td>
+              <td><span class="badge badge-opt">DUAL-CONTROL</span></td>
+            </tr>
+            <tr>
+              <td>Initiate CPM password management</td>
+              <td><span class="badge badge-deny">DENY</span></td>
+              <td><span class="badge badge-allow">ALLOW</span></td>
+              <td><span class="badge badge-allow">ALLOW</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ol class="checklist">
+          <li>
+            <span class="step-num">1</span>
+            <div class="step-body">
+              <strong>Platform ForbiddenCharacters</strong>
+              <p>Add <code>&gt;</code> (right angle bracket) to <code>ForbiddenCharacters</code> on platform <code id="policyPlatformName">VMware-vCenter-Web</code> so CPM rotation never breaks WebFormFields syntax.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div class="step-body">
+              <strong>Enforce Approved Target Selection</strong>
+              <p>Set <code>accessRestrictedToRemoteMachines: true</code> on the Vault account and set <code>AllowManualChange = No</code> on the Platform so operators can only select Vault-approved target hostnames.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div class="step-body">
+              <strong>PSM Browser Hardening</strong>
+              <p>Apply <code>PSMChromeHardening.csv</code> or <code>PSMEdgeHardening.csv</code> so operators cannot open DevTools (F12), inspect password fields, or browse arbitrary URLs.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

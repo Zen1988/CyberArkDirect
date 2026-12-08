@@ -1,0 +1,24 @@
+# ==============================================================================
+# CyberArk PSM WebFormFields - Cisco APIC Controller (Cisco ACI 5.x / 6.x)
+# ==============================================================================
+# LogonURL (Single-Target): https://{Address}/
+# LogonURL (Multi-Target):  https://{PSMRemoteMachine}/
+#
+# AAA Login Domain Pro Tip:
+#   Cisco APIC natively accepts domain-prefixed usernames in the Username input,
+#   eliminating fragile Login Domain dropdown automation:
+#     - Local / Default domain:   {Username}
+#     - External AAA domain:      apic#{LogonDomain}\{Username}
+#     - Break-glass fallback:     apic#fallback\{Username}
+#
+#   To inject AAA domain automatically from CyberArk's LogonDomain property,
+#   replace line 1 value `{Username}` with `apic#{LogonDomain}\{Username}`.
+#   Note: All XPath brackets [ ] are caret-escaped (^[ ^]) per CyberArk syntax.
+# ==============================================================================
+
+//input^[@id="username" or @name="username" or @placeholder="Username"^] > {Username} (searchby=xpath)
+//input^[@id="password" or @name="password" or @type="password"^] > {Password} (searchby=xpath)
+//button^[@type="submit" or contains(text(),"Login") or contains(text(),"Sign In")^] > (Button) (searchby=xpath)
+//div^[contains(@class,"error") or contains(@class,"alert-danger")^] > (Failure) (searchby=xpath)(message=Cisco APIC authentication failed - check credentials, AAA login domain prefix, or max sessions)
+//nav^[contains(@class,"nav") or contains(@class,"header")^] > (Validation) (searchby=xpath)
+//div^[contains(@class,"main-header") or contains(@id,"app-header")^] > (Validation) (searchby=xpath)
