@@ -1,0 +1,19 @@
+{
+  "name": "CheckPoint-Smart1-SecAdmin-Sample",
+  "address": "smart1-pri.corp.local",
+  "userName": "svc-cp-admin",
+  "platformId": "CheckPoint-Smart1-Web",
+  "safeName": "INFRA-SECURITY-PROD",
+  "secretType": "password",
+  "secret": "REPLACE_WITH_INITIAL_PASSWORD_THEN_ROTATE_VIA_CPM",
+  "platformAccountProperties": {
+    "Port": "443"
+  },
+  "secretManagement": {
+    "automaticManagementEnabled": true
+  },
+  "remoteMachinesAccess": {
+    "remoteMachines": "smart1-pri.corp.local;smart1-sec.corp.local;mds-01.corp.local",
+    "accessRestrictedToRemoteMachines": true
+  }
+}

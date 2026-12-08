@@ -803,6 +803,109 @@ id "\${TARGET_USER}" || echo "Create local user or verify SSSD/AD/LDAP membershi
 # sudo firewall-cmd --reload`;
     },
   },
+
+  smart1: {
+    id: "smart1",
+    folder: "09-checkpoint-smart1",
+    name: "Check Point Smart-1",
+    shortTag: "R81 / R82",
+    subtitle: "Web SmartConsole (/smartconsole) & Gaia OS Portal direct web launch",
+    ccIdBase: "PSM-CheckPointSmart1Web",
+    displayName: "Check Point Smart-1 Web SmartConsole (HTTPS)",
+    platformId: "CheckPoint-Smart1-Web",
+    safeName: "INFRA-SECURITY-PROD",
+    primaryAddress: "smart1-pri.corp.local",
+    remoteHosts: ["smart1-pri.corp.local", "smart1-sec.corp.local", "mds-01.corp.local"],
+    accountName: "CheckPoint-Smart1-SecAdmin-Sample",
+    username: "svc-cp-admin",
+    logonDomain: "",
+    defaultPort: "443",
+    actionTimeout: 25,
+    pageLoadTimeout: 60,
+    remoteMachineLabel: "Target Smart-1 Management / MDS Server",
+    options: [
+      {
+        key: "consoleType",
+        label: "Smart-1 Web Interface",
+        type: "select",
+        default: "smartconsole",
+        choices: [
+          { value: "smartconsole", label: "Web SmartConsole (/smartconsole — Policy, Gateways, Logs)" },
+          { value: "gaia443", label: "Gaia OS Web Portal (https://{host}/ — Appliance OS)" },
+          { value: "gaia4434", label: "Gaia OS Web Portal Custom Port (https://{host}:4434/)" },
+        ],
+      },
+    ],
+    buildLogonUrl(state) {
+      const host = state.mode === "multi" ? "{PSMRemoteMachine}" : "{Address}";
+      if (state.productOpts.consoleType === "gaia443") return `https://${host}/`;
+      if (state.productOpts.consoleType === "gaia4434") return `https://${host}:4434/`;
+      return `https://${host}/smartconsole`;
+    },
+    buildWebFormFields(state) {
+      if (state.productOpts.consoleType !== "smartconsole") {
+        return [
+          `userName > {Username} (searchby=id)`,
+          `password > {Password} (searchby=id)`,
+          `loginButton > (Button) (searchby=id)`,
+          `errorMsg > (Failure) (searchby=id)(message=Check Point Gaia Portal authentication failed - verify Gaia user credentials or allowed HTTPS port 443/4434)`,
+          `//div^[contains(@class,"x-panel") or contains(@id,"header") or contains(@class,"nav")^] > (Validation) (searchby=xpath)`,
+        ];
+      }
+      return [
+        `//input^[@id="username" or @name="username" or @name="user" or @placeholder="User Name"^] > {Username} (searchby=xpath)`,
+        `//input^[@id="password" or @name="password" or @type="password"^] > {Password} (searchby=xpath)`,
+        `//button^[@type="submit" or contains(text(),"Login") or contains(text(),"Log In")^] > (Button) (searchby=xpath)`,
+        `//div^[contains(@class,"error") or contains(@class,"login-error")^] > (Failure) (searchby=xpath)(message=Check Point Smart-1 authentication failed - verify Vault credentials, Trusted GUI Clients, or Web SmartConsole package)`,
+        `//div^[contains(@class,"navigation") or contains(@class,"main-layout") or contains(@class,"top-bar")^] > (Validation) (searchby=xpath)`,
+      ];
+    },
+    alert: {
+      title: "Whitelist PSM Server IPs in Smart-1 Trusted GUI Clients",
+      text: "Check Point Management Servers reject GUI / Web SmartConsole sessions from unlisted IPs. Add every CyberArk PSM server IP under Manage & Settings > Permissions & Administrators > Trusted Clients and Publish.",
+    },
+    checklist(state) {
+      return [
+        {
+          title: "Add PSM Server IPs to Trusted GUI Clients & Publish",
+          body: `On ${state.primaryAddress}, add CyberArk PSM IPs via Manage & Settings > Permissions & Administrators > Trusted Clients (or mgmt_cli add trusted-client).`,
+        },
+        {
+          title: "Verify Web SmartConsole Package (Check Point sk170314)",
+          body: "Run 'cpinfo -y all | grep -i WEBCONSOLE' on Smart-1 Expert CLI to confirm Web SmartConsole is installed (R81.10 / R81.20 / R82+).",
+        },
+        {
+          title: "Create Dedicated Smart-1 Admin & Match Password Policy",
+          body: `Ensure "${state.username}" uses Check Point Password or RADIUS/TACACS+ (not SAML-only) and add '>' to CyberArk ForbiddenCharacters.`,
+        },
+        {
+          title: "Separate Gaia OS Accounts vs Management Admins",
+          body: "Gaia Portal OS users (port 443/4434) are separate from SmartConsole Management Administrators unless OS Password auth is linked.",
+        },
+      ];
+    },
+    targetScriptName: "smart1-api-prep.sh",
+    buildTargetScript(state) {
+      return `#!/usr/bin/env bash
+# Target verification via Check Point Smart-1 Management REST API (/web_api/*)
+SMART1_HOST="${state.primaryAddress}"
+SMART1_USER="admin"
+read -r -s -p "Check Point Smart-1 Password for \${SMART1_USER}: " SMART1_PASS && echo ""
+
+# 1. Login to Management REST API
+SID=$(curl -sSk -X POST -H "Content-Type: application/json" \\
+  -d "{\\"user\\":\\"\${SMART1_USER}\\",\\"password\\":\\"\${SMART1_PASS}\\"}" \\
+  "https://\${SMART1_HOST}/web_api/login" | jq -r '.sid')
+
+# 2. Verify Trusted GUI Clients (PSM IPs MUST appear here!) & Administrators
+curl -sSk -X POST -H "Content-Type: application/json" -H "X-chkp-sid: \${SID}" -d '{}' "https://\${SMART1_HOST}/web_api/show-trusted-clients" | jq '.objects[].name'
+curl -sSk -X POST -H "Content-Type: application/json" -H "X-chkp-sid: \${SID}" -d '{}' "https://\${SMART1_HOST}/web_api/show-administrators" | jq '.objects[].name'
+curl -sSk -X POST -H "Content-Type: application/json" -H "X-chkp-sid: \${SID}" -d '{}' "https://\${SMART1_HOST}/web_api/show-cp-password-requirements" | jq .
+
+# 3. Logout cleanly
+curl -sSk -X POST -H "Content-Type: application/json" -H "X-chkp-sid: \${SID}" -d '{}' "https://\${SMART1_HOST}/web_api/logout"`;
+    },
+  },
 };
 
 /* ============================================================================

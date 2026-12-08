@@ -58,6 +58,7 @@ Ensure firewalls between **PSM Server subnet** and **Management VLANs** permit:
 | **Nutanix Prism Central / Element** | TCP `9440` (HTTPS) | Default Prism HTTPS console & API port is `9440` (not `443`) |
 | **Windows Server (PSM-RDP)** | TCP `3389` (RDP) | Restrict target Windows Firewall TCP `3389` strictly to PSM server IPs |
 | **Linux / Network (PSM-SSH / PSMP)** | TCP `22` (SSH) | Restrict target `sshd` / VTY ACL TCP `22` strictly to PSM / PSMP server IPs |
+| **Check Point Smart-1** | TCP `443` (or `4434`) | Must whitelist PSM Server IPs in **Trusted GUI Clients** on Smart-1 |
 | **DNS** | UDP/TCP `53` | PSM must resolve all target FQDNs accurately |
 
 ---

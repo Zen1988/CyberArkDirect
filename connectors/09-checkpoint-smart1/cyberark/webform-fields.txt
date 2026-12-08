@@ -1,0 +1,24 @@
+# ==============================================================================
+# CyberArk PSM WebFormFields - Check Point Smart-1 (R81.10 / R81.20 / R82)
+# ==============================================================================
+# 1) Web SmartConsole (Policy / Objects / Gateways / Logs):
+#    LogonURL (Single-Target): https://{Address}/smartconsole
+#    LogonURL (Multi-Target):  https://{PSMRemoteMachine}/smartconsole
+#    (Check Point recommends Google Chrome for Web SmartConsole - sk170314)
+# ==============================================================================
+
+//input^[@id="username" or @name="username" or @name="user" or @placeholder="User Name"^] > {Username} (searchby=xpath)
+//input^[@id="password" or @name="password" or @type="password"^] > {Password} (searchby=xpath)
+//button^[@type="submit" or contains(text(),"Login") or contains(text(),"Log In")^] > (Button) (searchby=xpath)
+//div^[contains(@class,"error") or contains(@class,"login-error")^] > (Failure) (searchby=xpath)(message=Check Point Smart-1 authentication failed - verify Vault credentials, Trusted GUI Clients, or Web SmartConsole package)
+//div^[contains(@class,"navigation") or contains(@class,"main-layout") or contains(@class,"top-bar")^] > (Validation) (searchby=xpath)
+
+# ==============================================================================
+# 2) Gaia Web Portal (Smart-1 Appliance OS / CPUSE / Interfaces / Backups):
+#    LogonURL: https://{Address}/   (or https://{Address}:4434/ if custom port)
+# ==============================================================================
+# userName > {Username} (searchby=id)
+# password > {Password} (searchby=id)
+# loginButton > (Button) (searchby=id)
+# errorMsg > (Failure) (searchby=id)(message=Check Point Gaia Portal authentication failed - verify Gaia user credentials or allowed HTTPS port 443/4434)
+# //div^[contains(@class,"x-panel") or contains(@id,"header") or contains(@class,"nav")^] > (Validation) (searchby=xpath)

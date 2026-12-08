@@ -22,6 +22,7 @@ Production-ready **CyberArk PSM Direct Launch** templates, **REST API automation
 | **06** | **Nutanix Prism Central / Element** | HTTPS (`:9440`) | [`CC-PSM-NutanixPrismWeb.xml`](connectors/06-nutanix-prism/cyberark/CC-PSM-NutanixPrismWeb.xml) | [`CC-PSM-NutanixPrismWeb-MultiTarget.xml`](connectors/06-nutanix-prism/cyberark/CC-PSM-NutanixPrismWeb-MultiTarget.xml) | [`prism-api-prep.sh`](connectors/06-nutanix-prism/target-setup/prism-api-prep.sh) | [README](connectors/06-nutanix-prism/README.md) |
 | **07** | **Windows Server RDP** | Native `PSM-RDP` + HTML5 (`:3389`) | [`CC-PSM-RDP-Direct.xml`](connectors/07-windows-rdp/cyberark/CC-PSM-RDP-Direct.xml) | [`CC-PSM-RDP-MultiTarget.xml`](connectors/07-windows-rdp/cyberark/CC-PSM-RDP-MultiTarget.xml) | [`windows-rdp-prep.ps1`](connectors/07-windows-rdp/target-setup/windows-rdp-prep.ps1) | [README](connectors/07-windows-rdp/README.md) |
 | **08** | **Linux & Network SSH** | Native `PSM-SSH` + `PSMP` (`:22`) | [`CC-PSM-SSH-Direct.xml`](connectors/08-linux-network-ssh/cyberark/CC-PSM-SSH-Direct.xml) | [`CC-PSM-SSH-MultiTarget.xml`](connectors/08-linux-network-ssh/cyberark/CC-PSM-SSH-MultiTarget.xml) | [`linux-ssh-prep.sh`](connectors/08-linux-network-ssh/target-setup/linux-ssh-prep.sh) | [README](connectors/08-linux-network-ssh/README.md) |
+| **09** | **Check Point Smart-1 (R81/R82)** | Web SmartConsole + Gaia Portal | [`CC-PSM-CheckPointSmart1Web.xml`](connectors/09-checkpoint-smart1/cyberark/CC-PSM-CheckPointSmart1Web.xml) | [`CC-PSM-CheckPointSmart1Web-MultiTarget.xml`](connectors/09-checkpoint-smart1/cyberark/CC-PSM-CheckPointSmart1Web-MultiTarget.xml) | [`smart1-api-prep.sh`](connectors/09-checkpoint-smart1/target-setup/smart1-api-prep.sh) | [README](connectors/09-checkpoint-smart1/README.md) |
 
 > **Roadmap (Next Folders):** Custos, F5 BIG-IP, Cisco ISE, CyberArk CPM REST/Web Password Rotation Plugins.
 
@@ -89,6 +90,7 @@ CyberArkDirect/
 │   ├── 05-palo-alto-panorama/     # Palo Alto Panorama & PAN-OS (HTTPS)
 │   ├── 06-nutanix-prism/          # Nutanix Prism Central & Element (HTTPS:9440)
 │   ├── 07-windows-rdp/            # Windows Server RDP (PSM-RDP + HTML5)
-│   └── 08-linux-network-ssh/      # Linux & Network SSH (PSM-SSH + PSMP)
+│   ├── 08-linux-network-ssh/      # Linux & Network SSH (PSM-SSH + PSMP)
+│   └── 09-checkpoint-smart1/      # Check Point Smart-1 (Web SmartConsole & Gaia)
 └── ui/                            # CyberArkDirect Configurator Studio (HTML/CSS/JS)
 ```
