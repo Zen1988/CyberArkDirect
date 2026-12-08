@@ -1,0 +1,19 @@
+# ==============================================================================
+# CyberArk PSM WebFormFields - Nutanix Prism Central & Prism Element (Port 9440)
+# ==============================================================================
+# LogonURL (Single-Target): https://{Address}:9440/
+# LogonURL (Multi-Target):  https://{PSMRemoteMachine}:9440/
+#
+# Notes:
+#   - Nutanix AD/LDAP authentication strictly requires user@domain format
+#     (domain\user is NOT supported by Prism Central or Prism Element).
+#   - If storing domain separately in CyberArk LogonDomain, change line 1 value
+#     from {Username} to {Username}@{LogonDomain}.
+# ==============================================================================
+
+//input^[@id="inputUsername" or @name="username" or @placeholder="Username"^] > {Username} (searchby=xpath)
+//input^[@id="inputPassword" or @name="password" or @type="password"^] > {Password} (searchby=xpath)
+//button^[@type="submit" or @id="login-btn" or contains(@class,"login")^] > (Button) (searchby=xpath)
+//div^[contains(@class,"error") or contains(@class,"alert")^] > (Failure) (searchby=xpath)(message=Nutanix Prism authentication failed - for AD/LDAP accounts verify user@domain format)
+//header^[contains(@class,"header") or contains(@class,"n-header")^] > (Validation) (searchby=xpath)
+//div^[contains(@class,"main-nav") or contains(@class,"prism")^] > (Validation) (searchby=xpath)

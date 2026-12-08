@@ -1,0 +1,19 @@
+{
+  "name": "Nutanix-PrismCentral-Admin-Sample",
+  "address": "prism-central.corp.local",
+  "userName": "svc-nutanix-admin@corp.local",
+  "platformId": "Nutanix-Prism-Web",
+  "safeName": "INFRA-HCI-PROD",
+  "secretType": "password",
+  "secret": "REPLACE_WITH_INITIAL_PASSWORD_THEN_ROTATE_VIA_CPM",
+  "platformAccountProperties": {
+    "Port": "9440"
+  },
+  "secretManagement": {
+    "automaticManagementEnabled": true
+  },
+  "remoteMachinesAccess": {
+    "remoteMachines": "prism-central.corp.local;prism-pe-dc1.corp.local;prism-pe-dc2.corp.local",
+    "accessRestrictedToRemoteMachines": true
+  }
+}

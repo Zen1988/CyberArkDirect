@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ConnectionComponent Id="PSM-SSH-Direct" FullScreen="No" Height="768" Width="1024" EnableWindowScrollbar="No" EnableToolbars="No" DisplayName="Linux / Network SSH (Zero-Password Direct)" Type="CyberArk.PasswordVault.TransparentConnection.PSM.PSMConnectionComponent, CyberArk.PasswordVault.TransparentConnection.PSM">
+  <ComponentParameters />
+  <UserParameters>
+    <Parameter Name="AllowSelectHTML5" DisplayName="Connect using HTML5 Gateway" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="Yes" Visible="Yes" Required="No" EnforceInDualControlRequest="No" />
+  </UserParameters>
+  <TargetSettings Protocol="SSH" ClientApp="PuTTY" ClientDispatcher="" ClientInvokeType="Internal" ConnectionComponentInitTimeout="20000">
+    <ClientSpecific>
+      <Parameter Name="Port" Value="22" />
+      <Parameter Name="PromptTimeout" Value="15000" />
+      <Parameter Name="SendRateValue" Value="10" />
+      <Parameter Name="AutoLogonSequenceWithLogonAccount" Value="\[.*\@.* ~\]\$ >exec su - {Username}&#xA;Password:>{Password}" />
+      <Parameter Name="ShellPromptForAudit" Value="(.*)[>#\$]" />
+      <Parameter Name="TerminateOnPromptTimeout" Value="No" />
+    </ClientSpecific>
+    <Capabilities>
+      <Capability Id="LogonAccount" />
+      <Capability Id="SSHKeyStrokesAudit" />
+      <Capability Id="SSHTextRecorder" />
+    </Capabilities>
+  </TargetSettings>
+</ConnectionComponent>

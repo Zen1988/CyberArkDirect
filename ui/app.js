@@ -425,6 +425,384 @@ curl -sSk -b "\${COOKIE_JAR}" \\
   | jq '.imdata[0].commHttps.attributes | {adminSt, port, tlsv1_2, tlsv1_3}'`;
     },
   },
+
+  panorama: {
+    id: "panorama",
+    folder: "05-palo-alto-panorama",
+    name: "Palo Alto Panorama",
+    shortTag: "PAN-OS",
+    subtitle: "Panorama & PAN-OS NGFW management console (/php/login.php)",
+    ccIdBase: "PSM-PanoramaWeb",
+    displayName: "Palo Alto Panorama (HTTPS)",
+    platformId: "PaloAlto-Panorama-Web",
+    safeName: "INFRA-SECURITY-PROD",
+    primaryAddress: "panorama-pri.corp.local",
+    remoteHosts: ["panorama-pri.corp.local", "panorama-sec.corp.local", "fw-edge-01.corp.local"],
+    accountName: "Panorama-Prod-Superuser-Sample",
+    username: "svc-panorama-admin",
+    logonDomain: "",
+    defaultPort: "443",
+    actionTimeout: 15,
+    pageLoadTimeout: 45,
+    remoteMachineLabel: "Target Panorama / PAN-OS Firewall",
+    options: [
+      {
+        key: "authScope",
+        label: "Target Scope",
+        type: "select",
+        default: "panorama",
+        choices: [
+          { value: "panorama", label: "Panorama HA Pair & Managed Firewalls (/php/login.php)" },
+          { value: "ngfw", label: "Standalone PAN-OS NGFW Management UI (/php/login.php)" },
+        ],
+      },
+    ],
+    buildLogonUrl(state) {
+      const host = state.mode === "multi" ? "{PSMRemoteMachine}" : "{Address}";
+      return `https://${host}/php/login.php`;
+    },
+    buildWebFormFields() {
+      return [
+        `user > {Username} (searchby=id)`,
+        `passwd > {Password} (searchby=id)`,
+        `submit > (Button) (searchby=id)`,
+        `dError > (Failure) (searchby=id)(message=Panorama authentication failed - verify Vault credentials, Permitted IP list, or admin profile)`,
+        `nav_dashboard > (Validation) (searchby=id)`,
+        `//div^[contains(@class,"x-panel") or contains(@id,"header")^] > (Validation) (searchby=xpath)`,
+      ];
+    },
+    alert: {
+      title: "Whitelist PSM Server IPs in Panorama Permitted IPs",
+      text: "Under Panorama > Setup > Management > Management Interface Settings > Permitted IP Addresses, you MUST add every CyberArk PSM server IP or Panorama will drop TCP 443 silently.",
+    },
+    checklist(state) {
+      return [
+        {
+          title: "Whitelist CyberArk PSM IPs in Permitted IP Addresses",
+          body: `Add all PSM Server IPs under Management Interface Settings > Permitted IP Addresses on ${state.primaryAddress} and commit.`,
+        },
+        {
+          title: "Create Dedicated Admin with Local/LDAP/TACACS+ Auth Profile",
+          body: `Ensure "${state.username}" is not assigned a SAML-only Authentication Profile so /php/login.php accepts direct PSM credential injection.`,
+        },
+        {
+          title: "Align Password Complexity & Forbid '>' Character",
+          body: `Match Minimum Password Complexity on ${state.platformId} and include '>' in CyberArk ForbiddenCharacters.`,
+        },
+        {
+          title: "Trust Panorama Management TLS CA on PSM",
+          body: "Import the Panorama management certificate CA into PSM Trusted Root before setting EnforceCertificateValidation=Yes.",
+        },
+      ];
+    },
+    targetScriptName: "panorama-api-prep.sh",
+    buildTargetScript(state) {
+      return `#!/usr/bin/env bash
+# Target verification via Palo Alto Panorama XML API
+PANORAMA_HOST="${state.primaryAddress}"
+PANORAMA_USER="admin"
+read -r -s -p "Panorama Password for \${PANORAMA_USER}: " PANORAMA_PASS && echo ""
+
+# 1. Generate XML API Key
+API_KEY=$(curl -sSk -X POST --data-urlencode "type=keygen" --data-urlencode "user=\${PANORAMA_USER}" --data-urlencode "password=\${PANORAMA_PASS}" "https://\${PANORAMA_HOST}/api/" | sed -n 's:.*<key>\\(.*\\)</key>.*:\\1:p')
+
+# 2. Check Panorama System Info & Permitted IP List
+curl -sSk -G -H "X-PAN-KEY: \${API_KEY}" --data-urlencode "type=op" --data-urlencode "cmd=<show><system><info></info></system></show>" "https://\${PANORAMA_HOST}/api/"
+curl -sSk -G -H "X-PAN-KEY: \${API_KEY}" --data-urlencode "type=config" --data-urlencode "action=get" --data-urlencode "xpath=/config/devices/entry[@name='localhost.localdomain']/deviceconfig/system/permitted-ip" "https://\${PANORAMA_HOST}/api/"`;
+    },
+  },
+
+  prism: {
+    id: "prism",
+    folder: "06-nutanix-prism",
+    name: "Nutanix Prism Central / Element",
+    shortTag: "Port 9440",
+    subtitle: "Nutanix Prism Central & Element clusters over HTTPS :9440",
+    ccIdBase: "PSM-NutanixPrismWeb",
+    displayName: "Nutanix Prism Central / Element (HTTPS:9440)",
+    platformId: "Nutanix-Prism-Web",
+    safeName: "INFRA-HCI-PROD",
+    primaryAddress: "prism-central.corp.local",
+    remoteHosts: ["prism-central.corp.local", "prism-pe-dc1.corp.local", "prism-pe-dc2.corp.local"],
+    accountName: "Nutanix-PrismCentral-Admin-Sample",
+    username: "svc-nutanix-admin@corp.local",
+    logonDomain: "corp.local",
+    defaultPort: "9440",
+    actionTimeout: 20,
+    pageLoadTimeout: 60,
+    remoteMachineLabel: "Target Prism Central / Element VIP",
+    options: [
+      {
+        key: "usernameMode",
+        label: "LDAP / AD Username Format (domain\\user NOT supported)",
+        type: "select",
+        default: "full",
+        choices: [
+          { value: "full", label: "{Username} (Full user@domain or local admin)" },
+          { value: "split", label: "{Username}@{LogonDomain} (Append directory domain)" },
+        ],
+      },
+    ],
+    buildLogonUrl(state) {
+      const host = state.mode === "multi" ? "{PSMRemoteMachine}" : "{Address}";
+      return `https://${host}:9440/`;
+    },
+    buildWebFormFields(state) {
+      const userExpr =
+        state.productOpts.usernameMode === "split" ? "{Username}@{LogonDomain}" : "{Username}";
+      return [
+        `//input^[@id="inputUsername" or @name="username" or @placeholder="Username"^] > ${userExpr} (searchby=xpath)`,
+        `//input^[@id="inputPassword" or @name="password" or @type="password"^] > {Password} (searchby=xpath)`,
+        `//button^[@type="submit" or @id="login-btn" or contains(@class,"login")^] > (Button) (searchby=xpath)`,
+        `//div^[contains(@class,"error") or contains(@class,"alert")^] > (Failure) (searchby=xpath)(message=Nutanix Prism authentication failed - for AD/LDAP accounts verify user@domain format)`,
+        `//header^[contains(@class,"header") or contains(@class,"n-header")^] > (Validation) (searchby=xpath)`,
+        `//div^[contains(@class,"main-nav") or contains(@class,"prism")^] > (Validation) (searchby=xpath)`,
+      ];
+    },
+    alert: {
+      title: "Nutanix Port 9440 & user@domain Requirements",
+      text: "Ensure firewalls allow TCP 9440 (not 443) from PSM servers to Prism VIPs. AD/LDAP users must authenticate as user@domain — DOMAIN\\user is rejected by Prism.",
+    },
+    checklist(state) {
+      return [
+        {
+          title: "Open Firewall TCP 9440 from PSM to Prism VIPs",
+          body: `Allow HTTPS on TCP 9440 from all PSM servers to ${state.primaryAddress}${state.mode === "multi" ? " and all Prism Element cluster VIPs" : ""}.`,
+        },
+        {
+          title: "Use user@domain Format & Dedicated Prism Admin Role",
+          body: `Assign "${state.username}" under Admin Center > IAM > Roles rather than sharing local admin (which expires every 60 days by default).`,
+        },
+        {
+          title: "Complete First-Time EULA & Disable Heavy Login Animation",
+          body: "Accept EULA once on new clusters and optionally disable Prism login background animation to reduce PSM CPU load.",
+        },
+        {
+          title: "Install CA-Signed Prism SSL Certificate",
+          body: "Replace Prism's self-signed cert (Settings > SSL Certificate) and trust the CA on PSM before enabling EnforceCertificateValidation=Yes.",
+        },
+      ];
+    },
+    targetScriptName: "prism-api-prep.sh",
+    buildTargetScript(state) {
+      return `#!/usr/bin/env bash
+# Target verification via Nutanix Prism v3 / v2 REST API (Port 9440)
+PRISM_HOST="${state.primaryAddress}"
+PRISM_USER="${state.username}"
+read -r -s -p "Nutanix Prism Password for \${PRISM_USER}: " PRISM_PASS && echo ""
+
+# 1. Verify Prism Central v3 Clusters
+curl -sSk -X POST -u "\${PRISM_USER}:\${PRISM_PASS}" -H "Content-Type: application/json" \\
+  -d '{"kind":"cluster"}' "https://\${PRISM_HOST}:9440/api/nutanix/v3/clusters/list" | jq '.entities[].spec.name'
+
+# 2. Verify Configured LDAP/AD Directories
+curl -sSk -X POST -u "\${PRISM_USER}:\${PRISM_PASS}" -H "Content-Type: application/json" \\
+  -d '{"kind":"directory_service"}' "https://\${PRISM_HOST}:9440/api/nutanix/v3/directory_services/list" | jq '.entities[].spec.resources.domain_name'`;
+    },
+  },
+
+  rdp: {
+    id: "rdp",
+    folder: "07-windows-rdp",
+    protocol: "RDP",
+    name: "Windows Server RDP",
+    shortTag: "PSM-RDP",
+    subtitle: "Zero-password Windows RDP via HTML5 Gateway or RDP file (:3389)",
+    ccIdBase: "PSM-RDP-Direct",
+    ccIdMulti: "PSM-RDP-MultiTarget",
+    displayName: "Windows RDP (Zero-Password Direct)",
+    platformId: "WinDomain",
+    safeName: "INFRA-WINDOWS-PROD",
+    primaryAddress: "corp.local",
+    remoteHosts: [
+      "win-app-01.corp.local",
+      "win-app-02.corp.local",
+      "win-sql-01.corp.local",
+      "win-dc-01.corp.local",
+    ],
+    accountName: "WinDomain-Tier1-ServerAdmin-Sample",
+    username: "svc-win-serveradmin",
+    logonDomain: "CORP",
+    defaultPort: "3389",
+    remoteMachineLabel: "Target Windows Server",
+    options: [
+      {
+        key: "authLevel",
+        label: "RDP Server Authentication Level",
+        type: "select",
+        default: "2",
+        choices: [
+          { value: "2", label: "2 — Authenticate target; warn on mismatch (Recommended)" },
+          { value: "1", label: "1 — Strict target authentication required" },
+          { value: "0", label: "0 — Do not verify target certificate (Lab only)" },
+        ],
+      },
+      {
+        key: "driveMap",
+        label: "Local Drive Redirection",
+        type: "select",
+        default: "No",
+        choices: [
+          { value: "No", label: "Disabled (No) — Recommended to prevent data exfiltration" },
+          { value: "Yes", label: "Allowed (Yes) — Prompt operator for drive mapping" },
+        ],
+      },
+    ],
+    buildLogonUrl(state) {
+      const host = state.mode === "multi" ? "{PSMRemoteMachine}" : "{Address}";
+      return `rdp://${host}:3389 (Native PSM-RDP / HTML5 Gateway)`;
+    },
+    buildWebFormFields() {
+      return [
+        "# Native Protocol Connector (Protocol=RDP, ClientInvokeType=Internal)",
+        "# WebFormFields is NOT used by PSM-RDP.",
+        "# Credentials ({Username}, {Password}, {LogonDomain}) are injected natively via mstsc / NLA.",
+      ];
+    },
+    alert: {
+      title: "Critical Windows GPO: Disable 'Always Prompt for Password'",
+      text: "On target Windows Servers, Computer Configuration > Admin Templates > Windows Components > RDS > RD Session Host > Security > 'Always prompt for password upon connection' (fPromptForPassword) MUST be Disabled (0), or Windows will ignore CyberArk's injected credentials.",
+    },
+    checklist(state) {
+      return [
+        {
+          title: "Disable fPromptForPassword via GPO / Registry",
+          body: "Set HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services\\fPromptForPassword = 0 so Windows accepts CyberArk credential injection.",
+        },
+        {
+          title: "Enable RDP + Network Level Authentication (NLA)",
+          body: "Verify fDenyTSConnections = 0 and UserAuthentication = 1 on all target servers.",
+        },
+        {
+          title: "Restrict Target Firewall TCP 3389 Strictly to PSM IPs",
+          body: "Allow inbound TCP 3389 only from CyberArk PSM server IP addresses and block direct workstation RDP.",
+        },
+        {
+          title: "Grant Remote Desktop Logon Rights",
+          body: `Ensure "${state.logonDomain ? state.logonDomain + "\\" : ""}${state.username}" is in Administrators or Remote Desktop Users with SeRemoteInteractiveLogonRight.`,
+        },
+      ];
+    },
+    targetScriptName: "windows-rdp-prep.ps1",
+    buildTargetScript(state) {
+      const principal = state.logonDomain ? `${state.logonDomain}\\${state.username}` : state.username;
+      return `# Run as Administrator on target Windows Server (or apply via Domain GPO)
+# 1. Enable RDP + NLA
+Set-ItemProperty "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server" -Name "fDenyTSConnections" -Value 0 -Type DWord
+Set-ItemProperty "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp" -Name "UserAuthentication" -Value 1 -Type DWord
+
+# 2. CRITICAL: Disable 'Always prompt for password upon connection'
+New-Item -Path "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services" -Force | Out-Null
+Set-ItemProperty "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services" -Name "fPromptForPassword" -Value 0 -Type DWord
+
+# 3. Restrict Windows Firewall TCP/3389 strictly to CyberArk PSM Server IPs
+New-NetFirewallRule -DisplayName "CyberArk-PSM-RDP-Inbound" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 3389 -RemoteAddress @("10.50.10.20","10.50.10.21")
+
+# 4. Ensure vaulted principal has RDP rights
+Add-LocalGroupMember -Group "Remote Desktop Users" -Member "${principal}"`;
+    },
+  },
+
+  ssh: {
+    id: "ssh",
+    folder: "08-linux-network-ssh",
+    protocol: "SSH",
+    name: "Linux & Network SSH",
+    shortTag: "PSM-SSH",
+    subtitle: "Zero-password Linux & switch SSH via PSM-SSH, LogonAccount & PSMP (:22)",
+    ccIdBase: "PSM-SSH-Direct",
+    ccIdMulti: "PSM-SSH-MultiTarget",
+    displayName: "Linux / Network SSH (Zero-Password Direct)",
+    platformId: "UnixSSH",
+    safeName: "INFRA-LINUX-PROD",
+    primaryAddress: "lin-app-01.corp.local",
+    remoteHosts: [
+      "lin-app-01.corp.local",
+      "lin-app-02.corp.local",
+      "lin-db-01.corp.local",
+      "sw-core-01.corp.local",
+    ],
+    accountName: "Linux-Prod-OpsAdmin-Sample",
+    username: "svc-linux-ops",
+    logonDomain: "",
+    defaultPort: "22",
+    remoteMachineLabel: "Target SSH Host / Switch",
+    options: [
+      {
+        key: "elevation",
+        label: "Logon Account Auto-Elevation Sequence",
+        type: "select",
+        default: "su",
+        choices: [
+          { value: "su", label: "Linux root elevation (exec su - {Username})" },
+          { value: "sudo", label: "Linux sudo elevation (exec sudo -i)" },
+          { value: "ciscoEnable", label: "Cisco IOS/NX-OS enable mode (enable -> Password)" },
+        ],
+      },
+    ],
+    buildLogonUrl(state) {
+      const host = state.mode === "multi" ? "{PSMRemoteMachine}" : "{Address}";
+      return `ssh://${state.username}@${host}:22 (Native PSM-SSH / PSMP)`;
+    },
+    buildWebFormFields(state) {
+      const seq =
+        state.productOpts.elevation === "sudo"
+          ? "\\[.*\\@.* ~\\]\\$ >exec sudo -i\n\\[sudo\\] password.*:>{logonaccount\\password}"
+          : state.productOpts.elevation === "ciscoEnable"
+          ? ".*> >enable\nPassword:>{Password}"
+          : "\\[.*\\@.* ~\\]\\$ >exec su - {Username}\nPassword:>{Password}";
+      return [
+        "# Native Protocol Connector (Protocol=SSH, ClientInvokeType=Internal)",
+        "# AutoLogonSequenceWithLogonAccount configured in ClientSpecific:",
+        seq,
+        "",
+        "# Bonus — Direct Native Terminal via PSMP (PSM for SSH):",
+        `# ssh <CyberArkUser>@${state.username}@${state.primaryAddress}@psmp.corp.local`,
+      ];
+    },
+    alert: {
+      title: "Support PermitRootLogin no via CyberArk Logon Account",
+      text: "Keep PermitRootLogin no on Linux targets. Link a non-root CyberArk Logon Account to your vaulted root account so PSM-SSH logs in cleanly and elevates automatically via AutoLogonSequenceWithLogonAccount.",
+    },
+    checklist(state) {
+      return [
+        {
+          title: "Keep PermitRootLogin no & Link CyberArk Logon Account",
+          body: "Use a non-root Logon Account in CyberArk for root sessions; PSM automatically runs su/sudo without showing passwords.",
+        },
+        {
+          title: "Configure sshd Keep-Alive & Auth Methods",
+          body: "Verify PasswordAuthentication yes (UnixSSH) or PubkeyAuthentication yes (UnixSSHKeys) plus ClientAliveInterval 300 in /etc/ssh/sshd_config.",
+        },
+        {
+          title: "Isolate Target TCP 22 to CyberArk PSM / PSMP Subnets",
+          body: `Restrict firewalld/ufw/VTY ACL inbound TCP 22 on ${state.primaryAddress} strictly to CyberArk PSM and PSMP server IPs.`,
+        },
+        {
+          title: "Optional: Enable Native Terminal PSMP Direct SSH",
+          body: `With PSMP deployed, engineers run: ssh <vaultUser>@${state.username}@${state.primaryAddress}@psmp.corp.local`,
+        },
+      ];
+    },
+    targetScriptName: "linux-ssh-prep.sh",
+    buildTargetScript(state) {
+      return `#!/usr/bin/env bash
+# Target Linux SSH audit & firewall isolation for CyberArk PSM-SSH / PSMP
+PSM_SUBNET="10.50.10.0/24"
+TARGET_USER="${state.username}"
+
+# 1. Inspect effective sshd configuration
+sudo sshd -T | grep -iE '^(port|permitrootlogin|passwordauthentication|pubkeyauthentication|clientaliveinterval|allowusers|allowgroups) '
+
+# 2. Verify target account exists
+id "\${TARGET_USER}" || echo "Create local user or verify SSSD/AD/LDAP membership for \${TARGET_USER}"
+
+# 3. Restrict TCP 22 strictly to CyberArk PSM/PSMP subnet (firewalld example)
+# sudo firewall-cmd --permanent --add-rich-rule="rule family='ipv4' source address='\${PSM_SUBNET}' port protocol='tcp' port='22' accept"
+# sudo firewall-cmd --permanent --remove-service=ssh
+# sudo firewall-cmd --reload`;
+    },
+  },
 };
 
 /* ============================================================================
@@ -552,12 +930,11 @@ function escapeXmlAttr(str) {
 
 function generateXml() {
   const prod = PRODUCTS[state.productId];
-  const logonUrl = prod.buildLogonUrl(state);
-  const wfLines = prod.buildWebFormFields(state);
-  const wfAttr = escapeXmlAttr(wfLines.join("\n"));
-  const folderVar = state.arch === "32" ? "{PSMComponentsFolder32}" : "{PSMComponentsFolder}";
+  const protocol = prod.protocol || "HTTP";
   const displayName =
-    state.mode === "multi" ? `${prod.displayName.replace(" (HTTPS)", "")} (Select Target)` : prod.displayName;
+    state.mode === "multi"
+      ? `${prod.displayName.replace(" (HTTPS)", "").replace(" (HTTPS:9440)", "").replace(" (Zero-Password Direct)", "")} (Select Target)`
+      : prod.displayName;
 
   const userParams = [];
   if (state.mode === "multi") {
@@ -565,6 +942,88 @@ function generateXml() {
       `    <Parameter Name="PSMRemoteMachine" DisplayName="${escapeXmlAttr(prod.remoteMachineLabel)}" Type="CyberArk.TransparentConnection.RemoteMachineUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="" Visible="Yes" Required="Yes" EnforceInDualControlRequest="No" />`
     );
   }
+
+  if (protocol === "RDP") {
+    const driveMap = state.productOpts.driveMap || "No";
+    const authLevel = state.productOpts.authLevel || "2";
+    userParams.push(
+      `    <Parameter Name="AllowMappingLocalDrives" DisplayName="Allow Mapping Local Drives" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="${driveMap}" Visible="${driveMap}" Required="No" EnforceInDualControlRequest="No" />`
+    );
+    if (state.allowHtml5) {
+      userParams.push(
+        `    <Parameter Name="AllowSelectHTML5" DisplayName="Connect using HTML5 Gateway" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="Yes" Visible="Yes" Required="No" EnforceInDualControlRequest="No" />`
+      );
+    }
+    userParams.push(
+      `    <Parameter Name="ConnectToAdminSession" DisplayName="Connect to Administrative Console (/admin)" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="No" Visible="Yes" Required="No" EnforceInDualControlRequest="No" />`
+    );
+    return `<?xml version="1.0" encoding="utf-8"?>
+<ConnectionComponent Id="${escapeXmlAttr(state.ccId)}" FullScreen="Yes" Height="1080" Width="1920" EnableWindowScrollbar="No" EnableToolbars="No" DisplayName="${escapeXmlAttr(displayName)}" Type="CyberArk.PasswordVault.TransparentConnection.PSM.PSMConnectionComponent, CyberArk.PasswordVault.TransparentConnection.PSM">
+  <ComponentParameters />
+  <UserParameters>
+${userParams.join("\n")}
+  </UserParameters>
+  <TargetSettings Protocol="RDP" ClientApp="mstsc" ClientDispatcher="" ClientInvokeType="Internal" ConnectionComponentInitTimeout="20000">
+    <ClientSpecific>
+      <Parameter Name="Port" Value="3389" />
+      <Parameter Name="AuthenticationLevel" Value="${authLevel}" />
+      <Parameter Name="TerminateOnWinAuditFailure" Value="No" />
+      <Parameter Name="TerminateOnWinAuditTimeout" Value="Yes" />
+      <Parameter Name="WindowsEventsAuditPollingInterval" Value="0.05" />
+      <Parameter Name="WindowsEventsKeepAlive" Value="1" />
+      <Parameter Name="EnableTargetLogging" Value="No" />
+    </ClientSpecific>
+    <Capabilities>
+      <Capability Id="WindowsEventsAudit" />
+      <Capability Id="UniversalKeystrokesAudit" />
+      <Capability Id="UniversalKeystrokesTextRecorder" />
+    </Capabilities>
+  </TargetSettings>
+</ConnectionComponent>`;
+  }
+
+  if (protocol === "SSH") {
+    const seq =
+      state.productOpts.elevation === "sudo"
+        ? "\\[.*\\@.* ~\\]\\$ >exec sudo -i\n\\[sudo\\] password.*:>{logonaccount\\password}"
+        : state.productOpts.elevation === "ciscoEnable"
+        ? ".*> >enable\nPassword:>{Password}"
+        : "\\[.*\\@.* ~\\]\\$ >exec su - {Username}\nPassword:>{Password}";
+    if (state.allowHtml5) {
+      userParams.push(
+        `    <Parameter Name="AllowSelectHTML5" DisplayName="Connect using HTML5 Gateway" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="Yes" Visible="Yes" Required="No" EnforceInDualControlRequest="No" />`
+      );
+    }
+    return `<?xml version="1.0" encoding="utf-8"?>
+<ConnectionComponent Id="${escapeXmlAttr(state.ccId)}" FullScreen="No" Height="768" Width="1024" EnableWindowScrollbar="No" EnableToolbars="No" DisplayName="${escapeXmlAttr(displayName)}" Type="CyberArk.PasswordVault.TransparentConnection.PSM.PSMConnectionComponent, CyberArk.PasswordVault.TransparentConnection.PSM">
+  <ComponentParameters />
+  <UserParameters>
+${userParams.join("\n")}
+  </UserParameters>
+  <TargetSettings Protocol="SSH" ClientApp="PuTTY" ClientDispatcher="" ClientInvokeType="Internal" ConnectionComponentInitTimeout="20000">
+    <ClientSpecific>
+      <Parameter Name="Port" Value="22" />
+      <Parameter Name="PromptTimeout" Value="15000" />
+      <Parameter Name="SendRateValue" Value="10" />
+      <Parameter Name="AutoLogonSequenceWithLogonAccount" Value="${escapeXmlAttr(seq)}" />
+      <Parameter Name="ShellPromptForAudit" Value="(.*)[>#\\$]" />
+      <Parameter Name="TerminateOnPromptTimeout" Value="No" />
+    </ClientSpecific>
+    <Capabilities>
+      <Capability Id="LogonAccount" />
+      <Capability Id="SSHKeyStrokesAudit" />
+      <Capability Id="SSHTextRecorder" />
+    </Capabilities>
+  </TargetSettings>
+</ConnectionComponent>`;
+  }
+
+  // Standard WebAppDispatcher (HTTPS) XML
+  const logonUrl = prod.buildLogonUrl(state);
+  const wfLines = prod.buildWebFormFields(state);
+  const wfAttr = escapeXmlAttr(wfLines.join("\n"));
+  const folderVar = state.arch === "32" ? "{PSMComponentsFolder32}" : "{PSMComponentsFolder}";
+
   userParams.push(
     `    <Parameter Name="AllowMappingLocalDrives" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="No" Visible="No" Required="No" EnforceInDualControlRequest="No" />`
   );
@@ -601,7 +1060,10 @@ ${userParams.join("\n")}
 
 function generateAccountJson() {
   const prod = PRODUCTS[state.productId];
-  const props = { Port: "443" };
+  const props = {};
+  if (prod.protocol !== "RDP") {
+    props.Port = prod.defaultPort || "443";
+  }
   if (state.logonDomain.trim()) {
     props.LogonDomain = state.logonDomain.trim();
   }
@@ -703,7 +1165,7 @@ function loadProduct(productId) {
   state.productId = productId;
   state.primaryAddress = prod.primaryAddress;
   state.remoteHosts = [...prod.remoteHosts];
-  state.ccId = state.mode === "multi" ? `${prod.ccIdBase}-MultiTarget` : prod.ccIdBase;
+  state.ccId = state.mode === "multi" ? (prod.ccIdMulti || `${prod.ccIdBase}-MultiTarget`) : prod.ccIdBase;
   state.platformId = prod.platformId;
   state.safeName = prod.safeName;
   state.username = prod.username;
@@ -850,7 +1312,7 @@ function bindEvents() {
     btn.addEventListener("click", () => {
       const prod = PRODUCTS[state.productId];
       state.mode = btn.dataset.mode;
-      state.ccId = state.mode === "multi" ? `${prod.ccIdBase}-MultiTarget` : prod.ccIdBase;
+      state.ccId = state.mode === "multi" ? (prod.ccIdMulti || `${prod.ccIdBase}-MultiTarget`) : prod.ccIdBase;
       syncFormFromState();
       renderOutputs();
     });

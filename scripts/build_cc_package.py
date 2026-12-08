@@ -37,13 +37,18 @@ def validate_cc_xml(xml_path: pathlib.Path) -> str:
     if target_settings is None:
         raise ValueError(f"Missing <TargetSettings> in {xml_path}")
 
-    web_form = target_settings.find("WebFormSettings")
-    if web_form is None:
-        raise ValueError(f"Missing <WebFormSettings> in {xml_path}")
+    invoke_type = target_settings.attrib.get("ClientInvokeType", "")
+    protocol = target_settings.attrib.get("Protocol", "")
+    if not protocol:
+        raise ValueError(f"Missing Protocol attribute on <TargetSettings> in {xml_path}")
 
-    for attr in ("LogonURL", "WebFormFields"):
-        if not web_form.attrib.get(attr):
-            raise ValueError(f"Missing or empty {attr} attribute on <WebFormSettings> in {xml_path}")
+    if invoke_type == "WebForm":
+        web_form = target_settings.find("WebFormSettings")
+        if web_form is None:
+            raise ValueError(f"Missing <WebFormSettings> for WebForm connector in {xml_path}")
+        for attr in ("LogonURL", "WebFormFields"):
+            if not web_form.attrib.get(attr):
+                raise ValueError(f"Missing or empty {attr} attribute on <WebFormSettings> in {xml_path}")
 
     return cc_id
 

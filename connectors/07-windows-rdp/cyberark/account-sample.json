@@ -1,0 +1,19 @@
+{
+  "name": "WinDomain-Tier1-ServerAdmin-Sample",
+  "address": "corp.local",
+  "userName": "svc-win-serveradmin",
+  "platformId": "WinDomain",
+  "safeName": "INFRA-WINDOWS-PROD",
+  "secretType": "password",
+  "secret": "REPLACE_WITH_INITIAL_PASSWORD_THEN_ROTATE_VIA_CPM",
+  "platformAccountProperties": {
+    "LogonDomain": "CORP"
+  },
+  "secretManagement": {
+    "automaticManagementEnabled": true
+  },
+  "remoteMachinesAccess": {
+    "remoteMachines": "win-app-01.corp.local;win-app-02.corp.local;win-sql-01.corp.local;win-dc-01.corp.local",
+    "accessRestrictedToRemoteMachines": true
+  }
+}

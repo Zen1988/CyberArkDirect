@@ -1,0 +1,19 @@
+{
+  "name": "Linux-Prod-OpsAdmin-Sample",
+  "address": "lin-app-01.corp.local",
+  "userName": "svc-linux-ops",
+  "platformId": "UnixSSH",
+  "safeName": "INFRA-LINUX-PROD",
+  "secretType": "password",
+  "secret": "REPLACE_WITH_INITIAL_PASSWORD_THEN_ROTATE_VIA_CPM",
+  "platformAccountProperties": {
+    "Port": "22"
+  },
+  "secretManagement": {
+    "automaticManagementEnabled": true
+  },
+  "remoteMachinesAccess": {
+    "remoteMachines": "lin-app-01.corp.local;lin-app-02.corp.local;lin-db-01.corp.local;sw-core-01.corp.local",
+    "accessRestrictedToRemoteMachines": true
+  }
+}

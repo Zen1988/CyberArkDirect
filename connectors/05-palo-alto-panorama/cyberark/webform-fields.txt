@@ -1,0 +1,17 @@
+# ==============================================================================
+# CyberArk PSM WebFormFields - Palo Alto Networks Panorama (PAN-OS 10.x / 11.x)
+# ==============================================================================
+# LogonURL (Single-Target): https://{Address}/php/login.php
+# LogonURL (Multi-Target):  https://{PSMRemoteMachine}/php/login.php
+#
+# Also works directly for standalone PAN-OS NGFW management Web UIs!
+# Note: If SAML SSO is enabled on Panorama, ensure the vaulted admin uses a
+# local or LDAP/TACACS+ Authentication Profile (not SAML-only).
+# ==============================================================================
+
+user > {Username} (searchby=id)
+passwd > {Password} (searchby=id)
+submit > (Button) (searchby=id)
+dError > (Failure) (searchby=id)(message=Panorama authentication failed - verify Vault credentials, Permitted IP list, or admin profile)
+nav_dashboard > (Validation) (searchby=id)
+//div^[contains(@class,"x-panel") or contains(@id,"header")^] > (Validation) (searchby=xpath)

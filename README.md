@@ -18,8 +18,12 @@ Production-ready **CyberArk PSM Direct Launch** templates, **REST API automation
 | **02** | **VMware vRA / Aria Automation** | HTTPS + vIDM Redirect | [`CC-PSM-vRAWeb.xml`](connectors/02-vmware-vra/cyberark/CC-PSM-vRAWeb.xml) | [`CC-PSM-vRAWeb-MultiTarget.xml`](connectors/02-vmware-vra/cyberark/CC-PSM-vRAWeb-MultiTarget.xml) | [`vra-vidm-api-prep.sh`](connectors/02-vmware-vra/target-setup/vra-vidm-api-prep.sh) | [README](connectors/02-vmware-vra/README.md) |
 | **03** | **VMware NSX-T Manager (3.x / 4.x)** | HTTPS (`/login.jsp?idp=local`) | [`CC-PSM-NSXTWeb.xml`](connectors/03-vmware-nsxt/cyberark/CC-PSM-NSXTWeb.xml) | [`CC-PSM-NSXTWeb-MultiTarget.xml`](connectors/03-vmware-nsxt/cyberark/CC-PSM-NSXTWeb-MultiTarget.xml) | [`nsxt-api-prep.sh`](connectors/03-vmware-nsxt/target-setup/nsxt-api-prep.sh) | [README](connectors/03-vmware-nsxt/README.md) |
 | **04** | **Cisco APIC Controller (ACI 5/6)** | HTTPS + AAA Domain Prefix | [`CC-PSM-CiscoAPICWeb.xml`](connectors/04-cisco-apic/cyberark/CC-PSM-CiscoAPICWeb.xml) | [`CC-PSM-CiscoAPICWeb-MultiTarget.xml`](connectors/04-cisco-apic/cyberark/CC-PSM-CiscoAPICWeb-MultiTarget.xml) | [`apic-api-prep.sh`](connectors/04-cisco-apic/target-setup/apic-api-prep.sh) | [README](connectors/04-cisco-apic/README.md) |
+| **05** | **Palo Alto Panorama (PAN-OS 10/11)** | HTTPS (`/php/login.php`) | [`CC-PSM-PanoramaWeb.xml`](connectors/05-palo-alto-panorama/cyberark/CC-PSM-PanoramaWeb.xml) | [`CC-PSM-PanoramaWeb-MultiTarget.xml`](connectors/05-palo-alto-panorama/cyberark/CC-PSM-PanoramaWeb-MultiTarget.xml) | [`panorama-api-prep.sh`](connectors/05-palo-alto-panorama/target-setup/panorama-api-prep.sh) | [README](connectors/05-palo-alto-panorama/README.md) |
+| **06** | **Nutanix Prism Central / Element** | HTTPS (`:9440`) | [`CC-PSM-NutanixPrismWeb.xml`](connectors/06-nutanix-prism/cyberark/CC-PSM-NutanixPrismWeb.xml) | [`CC-PSM-NutanixPrismWeb-MultiTarget.xml`](connectors/06-nutanix-prism/cyberark/CC-PSM-NutanixPrismWeb-MultiTarget.xml) | [`prism-api-prep.sh`](connectors/06-nutanix-prism/target-setup/prism-api-prep.sh) | [README](connectors/06-nutanix-prism/README.md) |
+| **07** | **Windows Server RDP** | Native `PSM-RDP` + HTML5 (`:3389`) | [`CC-PSM-RDP-Direct.xml`](connectors/07-windows-rdp/cyberark/CC-PSM-RDP-Direct.xml) | [`CC-PSM-RDP-MultiTarget.xml`](connectors/07-windows-rdp/cyberark/CC-PSM-RDP-MultiTarget.xml) | [`windows-rdp-prep.ps1`](connectors/07-windows-rdp/target-setup/windows-rdp-prep.ps1) | [README](connectors/07-windows-rdp/README.md) |
+| **08** | **Linux & Network SSH** | Native `PSM-SSH` + `PSMP` (`:22`) | [`CC-PSM-SSH-Direct.xml`](connectors/08-linux-network-ssh/cyberark/CC-PSM-SSH-Direct.xml) | [`CC-PSM-SSH-MultiTarget.xml`](connectors/08-linux-network-ssh/cyberark/CC-PSM-SSH-MultiTarget.xml) | [`linux-ssh-prep.sh`](connectors/08-linux-network-ssh/target-setup/linux-ssh-prep.sh) | [README](connectors/08-linux-network-ssh/README.md) |
 
-> **Roadmap (Next Folders):** Windows RDP (`PSM-RDP`), Linux/Network SSH (`PSM-SSH`), Nutanix Prism, Palo Alto Panorama, Custos.
+> **Roadmap (Next Folders):** Custos, F5 BIG-IP, Cisco ISE, CyberArk CPM REST/Web Password Rotation Plugins.
 
 ---
 
@@ -78,9 +82,13 @@ CyberArkDirect/
 ├── docs/                          # Architecture & PSM hardening prerequisites
 ├── scripts/                       # CyberArk PVWA REST API deploy & ZIP packager scripts
 ├── connectors/
-│   ├── 01-vmware-vcenter/         # VMware vCenter Server 8 / 9
+│   ├── 01-vmware-vcenter/         # VMware vCenter Server 8 / 9 (HTTPS)
 │   ├── 02-vmware-vra/             # VMware vRA / Aria Automation (vIDM)
 │   ├── 03-vmware-nsxt/            # VMware NSX-T Manager (3.x / 4.x)
-│   └── 04-cisco-apic/             # Cisco APIC Controller (ACI 5.x / 6.x)
+│   ├── 04-cisco-apic/             # Cisco APIC Controller (ACI 5.x / 6.x)
+│   ├── 05-palo-alto-panorama/     # Palo Alto Panorama & PAN-OS (HTTPS)
+│   ├── 06-nutanix-prism/          # Nutanix Prism Central & Element (HTTPS:9440)
+│   ├── 07-windows-rdp/            # Windows Server RDP (PSM-RDP + HTML5)
+│   └── 08-linux-network-ssh/      # Linux & Network SSH (PSM-SSH + PSMP)
 └── ui/                            # CyberArkDirect Configurator Studio (HTML/CSS/JS)
 ```

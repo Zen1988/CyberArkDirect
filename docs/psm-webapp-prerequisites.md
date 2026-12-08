@@ -54,6 +54,10 @@ Ensure firewalls between **PSM Server subnet** and **Management VLANs** permit:
 | **VMware vRA / Aria Automation** | TCP `443` (HTTPS) | Must allow TCP `443` to **both** vRA FQDN **and** vIDM / Workspace ONE Access FQDN |
 | **VMware NSX-T Manager** | TCP `443` (HTTPS) | Allow to Cluster VIP **and** individual Manager nodes if using Multi-Target break-glass |
 | **Cisco APIC Controller** | TCP `443` (HTTPS) | Allow to all APIC OOB management IPs/FQDNs in the cluster |
+| **Palo Alto Panorama** | TCP `443` (HTTPS) | Must also whitelist PSM Server IPs in Panorama **Permitted IP Addresses** |
+| **Nutanix Prism Central / Element** | TCP `9440` (HTTPS) | Default Prism HTTPS console & API port is `9440` (not `443`) |
+| **Windows Server (PSM-RDP)** | TCP `3389` (RDP) | Restrict target Windows Firewall TCP `3389` strictly to PSM server IPs |
+| **Linux / Network (PSM-SSH / PSMP)** | TCP `22` (SSH) | Restrict target `sshd` / VTY ACL TCP `22` strictly to PSM / PSMP server IPs |
 | **DNS** | UDP/TCP `53` | PSM must resolve all target FQDNs accurately |
 
 ---

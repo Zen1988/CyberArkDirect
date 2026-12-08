@@ -1,0 +1,19 @@
+{
+  "name": "Panorama-Prod-Superuser-Sample",
+  "address": "panorama-pri.corp.local",
+  "userName": "svc-panorama-admin",
+  "platformId": "PaloAlto-Panorama-Web",
+  "safeName": "INFRA-SECURITY-PROD",
+  "secretType": "password",
+  "secret": "REPLACE_WITH_INITIAL_PASSWORD_THEN_ROTATE_VIA_CPM",
+  "platformAccountProperties": {
+    "Port": "443"
+  },
+  "secretManagement": {
+    "automaticManagementEnabled": true
+  },
+  "remoteMachinesAccess": {
+    "remoteMachines": "panorama-pri.corp.local;panorama-sec.corp.local;fw-edge-01.corp.local",
+    "accessRestrictedToRemoteMachines": true
+  }
+}
