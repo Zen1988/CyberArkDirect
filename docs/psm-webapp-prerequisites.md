@@ -59,6 +59,8 @@ Ensure firewalls between **PSM Server subnet** and **Management VLANs** permit:
 | **Windows Server (PSM-RDP)** | TCP `3389` (RDP) | Restrict target Windows Firewall TCP `3389` strictly to PSM server IPs |
 | **Linux / Network (PSM-SSH / PSMP)** | TCP `22` (SSH) | Restrict target `sshd` / VTY ACL TCP `22` strictly to PSM / PSMP server IPs |
 | **Check Point Smart-1** | TCP `443` (or `4434`) | Must whitelist PSM Server IPs in **Trusted GUI Clients** on Smart-1 |
+| **F5 BIG-IP** | TCP `443` (or `8443` single-NIC VE) | PSM Server IPs must be in `sys httpd allow` on every unit (and Port Lockdown if using a self-IP) |
+| **F5 BIG-IQ CM** | TCP `443` | Allow PSM to Primary, Secondary and floating IP; DCD nodes need no PSM access |
 | **DNS** | UDP/TCP `53` | PSM must resolve all target FQDNs accurately |
 
 ---

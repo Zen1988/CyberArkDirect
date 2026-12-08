@@ -23,8 +23,10 @@ Production-ready **CyberArk PSM Direct Launch** templates, **REST API automation
 | **07** | **Windows Server RDP** | Native `PSM-RDP` + HTML5 (`:3389`) | [`CC-PSM-RDP-Direct.xml`](connectors/07-windows-rdp/cyberark/CC-PSM-RDP-Direct.xml) | [`CC-PSM-RDP-MultiTarget.xml`](connectors/07-windows-rdp/cyberark/CC-PSM-RDP-MultiTarget.xml) | [`windows-rdp-prep.ps1`](connectors/07-windows-rdp/target-setup/windows-rdp-prep.ps1) | [README](connectors/07-windows-rdp/README.md) |
 | **08** | **Linux & Network SSH** | Native `PSM-SSH` + `PSMP` (`:22`) | [`CC-PSM-SSH-Direct.xml`](connectors/08-linux-network-ssh/cyberark/CC-PSM-SSH-Direct.xml) | [`CC-PSM-SSH-MultiTarget.xml`](connectors/08-linux-network-ssh/cyberark/CC-PSM-SSH-MultiTarget.xml) | [`linux-ssh-prep.sh`](connectors/08-linux-network-ssh/target-setup/linux-ssh-prep.sh) | [README](connectors/08-linux-network-ssh/README.md) |
 | **09** | **Check Point Smart-1 (R81/R82)** | Web SmartConsole + Gaia Portal | [`CC-PSM-CheckPointSmart1Web.xml`](connectors/09-checkpoint-smart1/cyberark/CC-PSM-CheckPointSmart1Web.xml) | [`CC-PSM-CheckPointSmart1Web-MultiTarget.xml`](connectors/09-checkpoint-smart1/cyberark/CC-PSM-CheckPointSmart1Web-MultiTarget.xml) | [`smart1-api-prep.sh`](connectors/09-checkpoint-smart1/target-setup/smart1-api-prep.sh) | [README](connectors/09-checkpoint-smart1/README.md) |
+| **10** | **F5 BIG-IP (TMOS 15.1–17.x)** | TMUI `/tmui/login.jsp` (LTM, DNS, ASM, APM) | [`CC-PSM-F5BIGIPWeb.xml`](connectors/10-f5-bigip/cyberark/CC-PSM-F5BIGIPWeb.xml) | [`CC-PSM-F5BIGIPWeb-MultiTarget.xml`](connectors/10-f5-bigip/cyberark/CC-PSM-F5BIGIPWeb-MultiTarget.xml) | [`f5-bigip-api-prep.sh`](connectors/10-f5-bigip/target-setup/f5-bigip-api-prep.sh) | [README](connectors/10-f5-bigip/README.md) |
+| **11** | **F5 BIG-IQ Centralized Management 8.x** | Web UI `/ui/login/` (Local / LDAP / RADIUS / TACACS+) | [`CC-PSM-F5BIGIQWeb.xml`](connectors/11-f5-bigiq/cyberark/CC-PSM-F5BIGIQWeb.xml) | [`CC-PSM-F5BIGIQWeb-MultiTarget.xml`](connectors/11-f5-bigiq/cyberark/CC-PSM-F5BIGIQWeb-MultiTarget.xml) | [`f5-bigiq-api-prep.sh`](connectors/11-f5-bigiq/target-setup/f5-bigiq-api-prep.sh) | [README](connectors/11-f5-bigiq/README.md) |
 
-> **Roadmap (Next Folders):** Custos, F5 BIG-IP, Cisco ISE, CyberArk CPM REST/Web Password Rotation Plugins.
+> **Roadmap (Next Folders):** Custos, Cisco ISE, CyberArk CPM REST/Web Password Rotation Plugins.
 
 ---
 
@@ -91,6 +93,8 @@ CyberArkDirect/
 │   ├── 06-nutanix-prism/          # Nutanix Prism Central & Element (HTTPS:9440)
 │   ├── 07-windows-rdp/            # Windows Server RDP (PSM-RDP + HTML5)
 │   ├── 08-linux-network-ssh/      # Linux & Network SSH (PSM-SSH + PSMP)
-│   └── 09-checkpoint-smart1/      # Check Point Smart-1 (Web SmartConsole & Gaia)
+│   ├── 09-checkpoint-smart1/      # Check Point Smart-1 (Web SmartConsole & Gaia)
+│   ├── 10-f5-bigip/               # F5 BIG-IP TMUI Configuration Utility
+│   └── 11-f5-bigiq/               # F5 BIG-IQ Centralized Management
 └── ui/                            # CyberArkDirect Configurator Studio (HTML/CSS/JS)
 ```

@@ -906,6 +906,193 @@ curl -sSk -X POST -H "Content-Type: application/json" -H "X-chkp-sid: \${SID}" -
 curl -sSk -X POST -H "Content-Type: application/json" -H "X-chkp-sid: \${SID}" -d '{}' "https://\${SMART1_HOST}/web_api/logout"`;
     },
   },
+  f5bigip: {
+    id: "f5bigip",
+    folder: "10-f5-bigip",
+    name: "F5 BIG-IP",
+    shortTag: "TMOS 15–17",
+    subtitle: "TMUI Configuration Utility (/tmui/login.jsp) — LTM, DNS, ASM/AWAF, APM",
+    ccIdBase: "PSM-F5BIGIPWeb",
+    displayName: "F5 BIG-IP Configuration Utility (TMUI)",
+    platformId: "F5-BIGIP-Web",
+    safeName: "INFRA-NETWORK-PROD",
+    primaryAddress: "bigip-01a.corp.local",
+    remoteHosts: ["bigip-01a.corp.local", "bigip-01b.corp.local", "bigip-dmz-01.corp.local"],
+    accountName: "F5-BIGIP-Admin-Sample",
+    username: "svc-f5-admin",
+    logonDomain: "",
+    defaultPort: "443",
+    actionTimeout: 20,
+    pageLoadTimeout: 45,
+    remoteMachineLabel: "Target BIG-IP Device (Active / Standby)",
+    options: [
+      {
+        key: "mgmtPort",
+        label: "Management GUI Port",
+        type: "select",
+        default: "443",
+        choices: [
+          { value: "443", label: "443 — Dedicated management interface (default)" },
+          { value: "8443", label: "8443 — Single-NIC BIG-IP VE (cloud / self-IP GUI)" },
+        ],
+      },
+    ],
+    buildLogonUrl(state) {
+      const host = state.mode === "multi" ? "{PSMRemoteMachine}" : "{Address}";
+      const port = state.productOpts.mgmtPort === "8443" ? ":8443" : "";
+      return `https://${host}${port}/tmui/login.jsp`;
+    },
+    buildWebFormFields() {
+      return [
+        `//input^[@id="username" or @name="username"^] > {Username} (searchby=xpath)`,
+        `//input^[@id="passwd" or @name="passwd"^] > {Password} (searchby=xpath)`,
+        `//*^[@type="submit"^] > (Button) (searchby=xpath)`,
+        `//div^[@id="message" or contains(@class,"error") or contains(@class,"alert")^] > (Failure) (searchby=xpath)(message=F5 BIG-IP TMUI authentication failed - verify Vault credentials, httpd allow list (PSM IPs), or remote auth (LDAP/TACACS+/RADIUS) fallback)`,
+        `//*^[@id="userinfo" or @id="banner" or @id="mainmenu" or @id="contentframe" or @name="contentframe"^] > (Validation) (searchby=xpath)`,
+      ];
+    },
+    alert: {
+      title: "Add PSM Server IPs to the BIG-IP httpd allow list",
+      text: "BIG-IP only serves the Configuration Utility to addresses in 'sys httpd allow'. Run 'tmsh modify sys httpd allow add { <PSM IPs> }' and 'tmsh save sys config' on every unit.",
+    },
+    checklist(state) {
+      return [
+        {
+          title: "Allow PSM IPs in sys httpd allow",
+          body: `On ${state.primaryAddress} (and its HA peer): tmsh modify sys httpd allow add { <PSM-IP-1> <PSM-IP-2> } ; tmsh save sys config. Open TCP ${state.productOpts.mgmtPort || "443"} from PSM.`,
+        },
+        {
+          title: "Create Dedicated GUI/API-only Admin",
+          body: `tmsh create auth user ${state.username} partition-access add { all-partitions { role admin } } shell none (use operator/manager for least privilege).`,
+        },
+        {
+          title: "Check Remote Auth Fallback",
+          body: "tmsh list auth source — if type is LDAP/TACACS+/RADIUS with fallback false, vault the directory account instead of a local user.",
+        },
+        {
+          title: "Align Password Policy & ForbiddenCharacters",
+          body: "Match 'tmsh list auth password-policy' in the CyberArk Platform, add '>' to ForbiddenCharacters, keep CPM retries below max-login-failures.",
+        },
+      ];
+    },
+    targetScriptName: "f5-bigip-api-prep.sh",
+    buildTargetScript(state) {
+      const port = state.productOpts.mgmtPort || "443";
+      return `#!/usr/bin/env bash
+# Target verification via F5 BIG-IP iControl REST
+BIGIP="https://${state.primaryAddress}:${port}"
+read -r -p "BIG-IP admin user: " U && read -r -s -p "Password: " P && echo ""
+
+# 1. Token login (loginProviderName=tmos also covers remote LDAP/TACACS+ users)
+TOKEN=$(jq -n --arg u "\${U}" --arg p "\${P}" '{username:$u,password:$p,loginProviderName:"tmos"}' \\
+  | curl -sSk -X POST -H "Content-Type: application/json" -d @- "\${BIGIP}/mgmt/shared/authn/login" | jq -r '.token.token')
+unset P
+
+# 2. Version, httpd allow list (PSM IPs MUST appear!), users, password policy
+curl -sSk -H "X-F5-Auth-Token: \${TOKEN}" "\${BIGIP}/mgmt/tm/sys/version" | jq '.entries[].nestedStats.entries.Version.description'
+curl -sSk -H "X-F5-Auth-Token: \${TOKEN}" "\${BIGIP}/mgmt/tm/sys/httpd" | jq '.allow'
+curl -sSk -H "X-F5-Auth-Token: \${TOKEN}" "\${BIGIP}/mgmt/tm/auth/user" | jq '.items[] | {name, partitionAccess}'
+curl -sSk -H "X-F5-Auth-Token: \${TOKEN}" "\${BIGIP}/mgmt/tm/auth/password-policy" | jq .
+
+# 3. (Optional) Add PSM IPs to httpd allow list — merge with the existing list first!
+# curl -sSk -X PATCH -H "X-F5-Auth-Token: \${TOKEN}" -H "Content-Type: application/json" \\
+#   -d '{"allow":["10.50.10.20","10.50.10.21"]}' "\${BIGIP}/mgmt/tm/sys/httpd"`;
+    },
+  },
+
+  f5bigiq: {
+    id: "f5bigiq",
+    folder: "11-f5-bigiq",
+    name: "F5 BIG-IQ",
+    shortTag: "CM 8.x",
+    subtitle: "BIG-IQ Centralized Management web UI (/ui/login/) with HA node selection",
+    ccIdBase: "PSM-F5BIGIQWeb",
+    displayName: "F5 BIG-IQ Centralized Management (Web UI)",
+    platformId: "F5-BIGIQ-Web",
+    safeName: "INFRA-NETWORK-PROD",
+    primaryAddress: "bigiq-cm-01.corp.local",
+    remoteHosts: ["bigiq-cm-01.corp.local", "bigiq-cm-02.corp.local"],
+    accountName: "F5-BIGIQ-Admin-Sample",
+    username: "svc-bigiq-admin",
+    logonDomain: "",
+    defaultPort: "443",
+    actionTimeout: 25,
+    pageLoadTimeout: 60,
+    remoteMachineLabel: "Target BIG-IQ CM Node (Primary / Secondary)",
+    options: [
+      {
+        key: "authProvider",
+        label: "BIG-IQ Auth Provider",
+        type: "select",
+        default: "local",
+        choices: [
+          { value: "local", label: "Local (default provider — no dropdown selection)" },
+          { value: "remote", label: "Remote LDAP / RADIUS / TACACS+ (select provider 'CORP-LDAP')" },
+        ],
+      },
+    ],
+    buildLogonUrl(state) {
+      const host = state.mode === "multi" ? "{PSMRemoteMachine}" : "{Address}";
+      return `https://${host}/ui/login/`;
+    },
+    buildWebFormFields(state) {
+      const fields = [];
+      if (state.productOpts.authProvider === "remote") {
+        fields.push(`//select^[@name="provider" or @id="provider" or contains(@class,"provider")^] > CORP-LDAP (searchby=xpath)`);
+      }
+      fields.push(
+        `//input^[@name="username" or @id="username" or @formcontrolname="username"^] > {Username} (searchby=xpath)`,
+        `//input^[@name="password" or @id="password" or @type="password"^] > {Password} (searchby=xpath)`,
+        `//button^[@type="submit" or contains(normalize-space(.),"Log In") or contains(normalize-space(.),"Login")^] > (Button) (searchby=xpath)`,
+        `//*^[contains(@class,"error") or contains(@class,"alert-danger") or contains(@class,"login-error")^] > (Failure) (searchby=xpath)(message=F5 BIG-IQ authentication failed - verify Vault credentials, Auth Provider (Local vs LDAP/RADIUS/TACACS+), or BIG-IQ HA Primary status)`,
+        `//*^[contains(@class,"navbar") or contains(@class,"main-nav") or contains(@class,"top-nav") or contains(@class,"header-user")^] > (Validation) (searchby=xpath)`
+      );
+      return fields;
+    },
+    alert: {
+      title: "Target the BIG-IQ HA Primary (or use Multi-Target)",
+      text: "Only the active BIG-IQ CM node serves the full UI. Point Single-Target accounts at the floating IP / Primary, or let users pick the node with the Multi-Target connector. DCD nodes need no PSM access.",
+    },
+    checklist(state) {
+      return [
+        {
+          title: "Allow TCP 443 from PSM to BIG-IQ CM nodes",
+          body: `Open HTTPS from all PSM servers to ${state.primaryAddress}, the Secondary and the floating IP.`,
+        },
+        {
+          title: "Create Dedicated BIG-IQ User & Role",
+          body: `System › User Management › Users: create "${state.username}" (Auth Provider local or directory) with Administrator / Device Manager / custom RBAC role.`,
+        },
+        {
+          title: "Handle the Auth Provider Dropdown",
+          body: "For directory accounts either make the remote provider default or keep the provider-select WebFormFields line (replace CORP-LDAP with your provider name).",
+        },
+        {
+          title: "Align Password Policy & ForbiddenCharacters",
+          body: "Match BIG-IQ local password policy in the CyberArk Platform, add '>' to ForbiddenCharacters, and keep CPM retries under the lockout threshold.",
+        },
+      ];
+    },
+    targetScriptName: "f5-bigiq-api-prep.sh",
+    buildTargetScript(state) {
+      const provider = state.productOpts.authProvider === "remote" ? "CORP-LDAP" : "local";
+      return `#!/usr/bin/env bash
+# Target verification via F5 BIG-IQ REST API
+BIGIQ="https://${state.primaryAddress}"
+read -r -p "BIG-IQ admin user: " U && read -r -s -p "Password: " P && echo ""
+
+# 1. Token login (loginProviderName required for remote auth providers)
+TOKEN=$(jq -n --arg u "\${U}" --arg p "\${P}" '{username:$u,password:$p,loginProviderName:"${provider}"}' \\
+  | curl -sSk -X POST -H "Content-Type: application/json" -d @- "\${BIGIQ}/mgmt/shared/authn/login" | jq -r '.token.token')
+unset P
+
+# 2. Version / users / roles / managed BIG-IP devices
+curl -sSk -H "X-F5-Auth-Token: \${TOKEN}" "\${BIGIQ}/mgmt/shared/identified-devices/config/device-info" | jq '{hostname,version,build}'
+curl -sSk -H "X-F5-Auth-Token: \${TOKEN}" "\${BIGIQ}/mgmt/shared/authz/users" | jq '.items[].name'
+curl -sSk -H "X-F5-Auth-Token: \${TOKEN}" "\${BIGIQ}/mgmt/shared/authz/roles" | jq '.items[] | select(.userReferences|length>0) | .displayName'
+curl -sSk -H "X-F5-Auth-Token: \${TOKEN}" "\${BIGIQ}/mgmt/shared/resolver/device-groups/cm-bigip-allBigIpDevices/devices" | jq '.items | length'`;
+    },
+  },
 };
 
 /* ============================================================================

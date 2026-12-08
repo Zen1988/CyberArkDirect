@@ -1,0 +1,18 @@
+# ==============================================================================
+# CyberArk PSM WebFormFields - F5 BIG-IQ Centralized Management (8.x)
+# ==============================================================================
+# LogonURL (Single-Target): https://{Address}/ui/login/
+# LogonURL (Multi-Target):  https://{PSMRemoteMachine}/ui/login/
+# If BIG-IQ has a remote Auth Provider (LDAP/RADIUS/TACACS+) as well as Local,
+# append the optional provider-select line below (uncomment & set provider name).
+# ==============================================================================
+
+//input^[@name="username" or @id="username" or @formcontrolname="username"^] > {Username} (searchby=xpath)
+//input^[@name="password" or @id="password" or @type="password"^] > {Password} (searchby=xpath)
+//button^[@type="submit" or contains(normalize-space(.),"Log In") or contains(normalize-space(.),"Login")^] > (Button) (searchby=xpath)
+//*^[contains(@class,"error") or contains(@class,"alert-danger") or contains(@class,"login-error")^] > (Failure) (searchby=xpath)(message=F5 BIG-IQ authentication failed - verify Vault credentials, Auth Provider (Local vs LDAP/RADIUS/TACACS+), or BIG-IQ HA Primary status)
+//*^[contains(@class,"navbar") or contains(@class,"main-nav") or contains(@class,"top-nav") or contains(@class,"header-user")^] > (Validation) (searchby=xpath)
+
+# Optional - select Auth Provider before Username/Password (place as FIRST line):
+# //select^[@name="provider" or @id="provider" or contains(@class,"provider")^] > CORP-LDAP (searchby=xpath)
+# (Verify the dropdown selector with EnableTrace=Yes on first test; CyberArk sets the option by visible text/value.)

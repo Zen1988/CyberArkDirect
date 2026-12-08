@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ConnectionComponent Id="PSM-F5BIGIQWeb-MultiTarget" FullScreen="Yes" Height="1080" Width="1920" EnableWindowScrollbar="No" EnableToolbars="No" DisplayName="F5 BIG-IQ Centralized Management (Select Node)" Type="CyberArk.PasswordVault.TransparentConnection.PSM.PSMConnectionComponent, CyberArk.PasswordVault.TransparentConnection.PSM">
+  <ComponentParameters />
+  <UserParameters>
+    <Parameter Name="PSMRemoteMachine" DisplayName="Target BIG-IQ CM Node (Primary / Secondary)" Type="CyberArk.TransparentConnection.RemoteMachineUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="" Visible="Yes" Required="Yes" EnforceInDualControlRequest="No" />
+    <Parameter Name="AllowMappingLocalDrives" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="No" Visible="No" Required="No" EnforceInDualControlRequest="No" />
+    <Parameter Name="AllowSelectHTML5" DisplayName="Connect using HTML5 Gateway" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="Yes" Visible="Yes" Required="No" EnforceInDualControlRequest="No" />
+  </UserParameters>
+  <TargetSettings Protocol="HTTP" ClientApp="Chrome" ClientDispatcher="&quot;{PSMComponentsFolder}\CyberArk.PSM.WebAppDispatcher.exe&quot; &quot;{PSMComponentsFolder}&quot;" ClientInvokeType="WebForm" ConnectionComponentInitTimeout="20000">
+    <ClientSpecific>
+      <Parameter Name="ActionTimeout" Value="25" />
+      <Parameter Name="PageLoadTimeout" Value="60" />
+      <Parameter Name="WaitForElementActionableTimeout" Value="25" />
+      <Parameter Name="BrowserDriverCommandTimeout" Value="60" />
+      <Parameter Name="MinimizeBrowserWhenLoading" Value="Yes" />
+      <Parameter Name="EnableTrace" Value="No" />
+    </ClientSpecific>
+    <LockAppWindow Enable="Yes" MainWindowClass="Chrome_WidgetWin_1" Timeout="20000" SearchWindowWaitTimeout="30" />
+    <WebFormSettings LogonURL="https://{PSMRemoteMachine}/ui/login/" FormName="" SubmitButton="" WebFormFields="//input^[@name=&quot;username&quot; or @id=&quot;username&quot; or @formcontrolname=&quot;username&quot;^] > {Username} (searchby=xpath)&#xA;//input^[@name=&quot;password&quot; or @id=&quot;password&quot; or @type=&quot;password&quot;^] > {Password} (searchby=xpath)&#xA;//button^[@type=&quot;submit&quot; or contains(normalize-space(.),&quot;Log In&quot;) or contains(normalize-space(.),&quot;Login&quot;)^] > (Button) (searchby=xpath)&#xA;//*^[contains(@class,&quot;error&quot;) or contains(@class,&quot;alert-danger&quot;) or contains(@class,&quot;login-error&quot;)^] > (Failure) (searchby=xpath)(message=F5 BIG-IQ authentication failed - verify Vault credentials, Auth Provider (Local vs LDAP/RADIUS/TACACS+), or BIG-IQ HA Primary status)&#xA;//*^[contains(@class,&quot;navbar&quot;) or contains(@class,&quot;main-nav&quot;) or contains(@class,&quot;top-nav&quot;) or contains(@class,&quot;header-user&quot;)^] > (Validation) (searchby=xpath)" EnforceCertificateValidation="No" />
+    <Capabilities>
+      <Capability Id="KeystrokesAudit" />
+      <Capability Id="KeystrokesTextRecorder" />
+    </Capabilities>
+  </TargetSettings>
+</ConnectionComponent>

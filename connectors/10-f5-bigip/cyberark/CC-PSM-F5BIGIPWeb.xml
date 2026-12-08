@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ConnectionComponent Id="PSM-F5BIGIPWeb" FullScreen="Yes" Height="1080" Width="1920" EnableWindowScrollbar="No" EnableToolbars="No" DisplayName="F5 BIG-IP Configuration Utility (TMUI)" Type="CyberArk.PasswordVault.TransparentConnection.PSM.PSMConnectionComponent, CyberArk.PasswordVault.TransparentConnection.PSM">
+  <ComponentParameters />
+  <UserParameters>
+    <Parameter Name="AllowMappingLocalDrives" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="No" Visible="No" Required="No" EnforceInDualControlRequest="No" />
+    <Parameter Name="AllowSelectHTML5" DisplayName="Connect using HTML5 Gateway" Type="CyberArk.TransparentConnection.BooleanUserParameter, CyberArk.PasswordVault.TransparentConnection" Value="Yes" Visible="Yes" Required="No" EnforceInDualControlRequest="No" />
+  </UserParameters>
+  <TargetSettings Protocol="HTTP" ClientApp="Chrome" ClientDispatcher="&quot;{PSMComponentsFolder}\CyberArk.PSM.WebAppDispatcher.exe&quot; &quot;{PSMComponentsFolder}&quot;" ClientInvokeType="WebForm" ConnectionComponentInitTimeout="20000">
+    <ClientSpecific>
+      <Parameter Name="ActionTimeout" Value="20" />
+      <Parameter Name="PageLoadTimeout" Value="45" />
+      <Parameter Name="WaitForElementActionableTimeout" Value="20" />
+      <Parameter Name="BrowserDriverCommandTimeout" Value="60" />
+      <Parameter Name="MinimizeBrowserWhenLoading" Value="Yes" />
+      <Parameter Name="EnableTrace" Value="No" />
+    </ClientSpecific>
+    <LockAppWindow Enable="Yes" MainWindowClass="Chrome_WidgetWin_1" Timeout="20000" SearchWindowWaitTimeout="30" />
+    <WebFormSettings LogonURL="https://{Address}/tmui/login.jsp" FormName="" SubmitButton="" WebFormFields="//input^[@id=&quot;username&quot; or @name=&quot;username&quot;^] > {Username} (searchby=xpath)&#xA;//input^[@id=&quot;passwd&quot; or @name=&quot;passwd&quot;^] > {Password} (searchby=xpath)&#xA;//*^[@type=&quot;submit&quot;^] > (Button) (searchby=xpath)&#xA;//div^[@id=&quot;message&quot; or contains(@class,&quot;error&quot;) or contains(@class,&quot;alert&quot;)^] > (Failure) (searchby=xpath)(message=F5 BIG-IP TMUI authentication failed - verify Vault credentials, httpd allow list (PSM IPs), or remote auth (LDAP/TACACS+/RADIUS) fallback)&#xA;//*^[@id=&quot;userinfo&quot; or @id=&quot;banner&quot; or @id=&quot;mainmenu&quot; or @id=&quot;contentframe&quot; or @name=&quot;contentframe&quot;^] > (Validation) (searchby=xpath)" EnforceCertificateValidation="No" />
+    <Capabilities>
+      <Capability Id="KeystrokesAudit" />
+      <Capability Id="KeystrokesTextRecorder" />
+    </Capabilities>
+  </TargetSettings>
+</ConnectionComponent>

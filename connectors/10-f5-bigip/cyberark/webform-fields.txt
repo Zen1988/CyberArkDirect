@@ -1,0 +1,14 @@
+# ==============================================================================
+# CyberArk PSM WebFormFields - F5 BIG-IP (TMOS 15.1 / 16.1 / 17.x) TMUI
+# ==============================================================================
+# LogonURL (Single-Target): https://{Address}/tmui/login.jsp
+# LogonURL (Multi-Target):  https://{PSMRemoteMachine}/tmui/login.jsp
+# Form posts to /tmui/logmein.html with fields "username" and "passwd".
+# NOTE: XPath brackets are caret-escaped (^[ ^]) per CyberArk WebAppDispatcher rules.
+# ==============================================================================
+
+//input^[@id="username" or @name="username"^] > {Username} (searchby=xpath)
+//input^[@id="passwd" or @name="passwd"^] > {Password} (searchby=xpath)
+//*^[@type="submit"^] > (Button) (searchby=xpath)
+//div^[@id="message" or contains(@class,"error") or contains(@class,"alert")^] > (Failure) (searchby=xpath)(message=F5 BIG-IP TMUI authentication failed - verify Vault credentials, httpd allow list (PSM IPs), or remote auth (LDAP/TACACS+/RADIUS) fallback)
+//*^[@id="userinfo" or @id="banner" or @id="mainmenu" or @id="contentframe" or @name="contentframe"^] > (Validation) (searchby=xpath)

@@ -1,0 +1,19 @@
+{
+  "name": "F5-BIGIQ-Admin-Sample",
+  "address": "bigiq-cm-01.corp.local",
+  "userName": "svc-bigiq-admin",
+  "platformId": "F5-BIGIQ-Web",
+  "safeName": "INFRA-NETWORK-PROD",
+  "secretType": "password",
+  "secret": "REPLACE_WITH_INITIAL_PASSWORD_THEN_ROTATE_VIA_CPM",
+  "platformAccountProperties": {
+    "Port": "443"
+  },
+  "secretManagement": {
+    "automaticManagementEnabled": true
+  },
+  "remoteMachinesAccess": {
+    "remoteMachines": "bigiq-cm-01.corp.local;bigiq-cm-02.corp.local",
+    "accessRestrictedToRemoteMachines": true
+  }
+}
